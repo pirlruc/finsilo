@@ -30,6 +30,20 @@ block = '''# Kover 0.9.11 still assigns Configuration.isVisible. Gradle 9.8 repo
 # has to be absolute. A caller -Dorg.gradle.jvmargs replaces the properties
 # file, so the agent is appended there too.
 AGENT="$APP_HOME/gradle/kover-visibility/kover-visibility-agent.jar"
+SRC="$APP_HOME/gradle/kover-visibility/KoverVisibilityAgent.java"
+# The jar is gitignored. A fresh checkout, including CI, has to compile it
+# before the JVM is asked to load the agent.
+if [ ! -f "$AGENT" ] || [ "$SRC" -nt "$AGENT" ]; then
+    classes=$(mktemp -d)
+    javac --release 17 -d "$classes" "$SRC"
+    manifest=$(mktemp)
+    printf '%s\n' \
+        'Premain-Class: com.pirlruc.finsilo.gradle.KoverVisibilityAgent' \
+        'Can-Redefine-Classes: true' \
+        >"$manifest"
+    jar --create --file "$AGENT" --manifest "$manifest" -C "$classes" .
+    rm -rf "$classes" "$manifest"
+fi
 found_jvmargs=0
 for arg in "$@"; do
     case $arg in
