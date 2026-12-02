@@ -139,9 +139,11 @@ class DatabaseKeyStore(private val prefs: SharedPreferences, private val selecti
     fun setOpenBb(url: String, token: String): Boolean {
         val editor = prefs.edit()
         if (url.isBlank()) editor.remove(wrap(KEY_OPENBB_URL)) else editor.putString(wrap(KEY_OPENBB_URL), url.trim())
-        if (token.isBlank()) editor.remove(wrap(KEY_OPENBB_TOKEN)) else editor.putString(wrap(KEY_OPENBB_TOKEN), token.trim())
+        if (token.isNotBlank()) editor.putString(wrap(KEY_OPENBB_TOKEN), token.trim())
         return editor.commitObserved()
     }
+
+    fun clearOpenBbToken(): Boolean = prefs.edit().remove(wrap(KEY_OPENBB_TOKEN)).commitObserved()
 
     fun setWebDavEtag(etag: String?): Boolean {
         val editor = prefs.edit()

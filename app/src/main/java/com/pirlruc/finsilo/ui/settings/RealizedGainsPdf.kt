@@ -8,7 +8,7 @@ import java.io.ByteArrayOutputStream
 
 /** Printable PDF with the same FIFO figures as [RealizedGainsCsv]. */
 object RealizedGainsPdf {
-    fun write(report: RealizedGainsReport): ByteArray {
+    fun write(report: RealizedGainsReport, heading: String = "Mais-valias FIFO ${report.year}"): ByteArray {
         val document = PdfDocument()
         val paint = Paint().apply { textSize = 10f }
         val title = Paint().apply {
@@ -31,7 +31,7 @@ object RealizedGainsPdf {
             canvas = page.canvas
             y = 40f
         }
-        canvas.drawText("Mais-valias FIFO ${report.year}", 40f, y, title)
+        canvas.drawText(heading, 40f, y, title)
         y += 24f
         val lines = RealizedGainsCsv.write(report).lineSequence().flatMap { line ->
             line.chunked(90).asSequence()

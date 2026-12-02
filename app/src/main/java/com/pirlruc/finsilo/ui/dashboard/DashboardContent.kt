@@ -17,10 +17,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.entitlement.Entitlements
 import com.pirlruc.finsilo.domain.entitlement.FlagEntitlements
 import com.pirlruc.finsilo.domain.model.DashboardReport
@@ -51,7 +53,7 @@ internal fun DashboardContent(
     transactions: List<com.pirlruc.finsilo.domain.model.Transaction> = emptyList(),
     assets: List<com.pirlruc.finsilo.domain.model.Asset> = emptyList(),
     performance: PerformanceSummary? = null,
-    entitlements: Entitlements = FlagEntitlements(true),
+    entitlements: Entitlements = FlagEntitlements(false),
     fire: FireAssumptions = FireAssumptions.defaults(),
     onFire: (FireAssumptions) -> Unit = {},
 ) {
@@ -93,45 +95,51 @@ internal fun SummaryColumn(report: DashboardReport) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         MetricCard(
             modifier = Modifier.fillMaxWidth(),
-            label = "Portfolio",
+            label = stringResource(R.string.metric_portfolio),
             value = formatEur(report.allocation.totalValueEur),
-            caption = "as of ${report.asOf}",
-            description = "Total net asset value ${formatEur(report.allocation.totalValueEur)}",
+            caption = stringResource(R.string.metric_as_of, report.asOf),
+            description = stringResource(R.string.metric_nav_desc, formatEur(report.allocation.totalValueEur)),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val pnl = report.allocation.unrealizedPnlEur
             MetricCard(
                 modifier = Modifier.weight(1f),
-                label = "Unrealized",
+                label = stringResource(R.string.metric_unrealized),
                 value = formatSignedEur(pnl),
-                caption = if (pnl.signum() >= 0) "Open gains" else "Open losses",
+                caption = stringResource(if (pnl.signum() >= 0) R.string.metric_open_gains else R.string.metric_open_losses),
                 valueColor = signedAmountColor(pnl),
-                description = "Unrealized ${formatSignedEur(pnl)}",
+                description = stringResource(R.string.metric_unrealized_desc, formatSignedEur(pnl)),
             )
             MetricCard(
                 modifier = Modifier.weight(1f),
-                label = "Net invested",
+                label = stringResource(R.string.metric_invested),
                 value = formatEur(report.allocation.contributedEur),
-                caption = "Capital in",
-                description = "Net invested ${formatEur(report.allocation.contributedEur)}",
+                caption = stringResource(R.string.metric_capital_in),
+                description = stringResource(R.string.metric_invested_desc, formatEur(report.allocation.contributedEur)),
             )
             MetricCard(
                 modifier = Modifier.weight(1f),
-                label = "Return",
+                label = stringResource(R.string.metric_return),
                 value = formatSignedEur(report.allocation.totalGainEur),
-                caption = "Gain or loss",
+                caption = stringResource(R.string.metric_gain),
                 valueColor = signedAmountColor(report.allocation.totalGainEur),
-                description = "Return ${formatSignedEur(report.allocation.totalGainEur)}",
+                description = stringResource(R.string.metric_return_desc, formatSignedEur(report.allocation.totalGainEur)),
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MetricCard(
                 modifier = Modifier.weight(1f),
-                label = "TWR",
+                label = stringResource(R.string.metric_twr),
                 value = formatPercent(report.twr.twrPercent),
-                caption = twrCaption(report.twr),
+                caption = twrCaption(
+                    report.twr,
+                    none = stringResource(R.string.twr_none),
+                    counted = stringResource(R.string.twr_count, report.twr.subPeriods.size),
+                    externalBuy = stringResource(R.string.twr_buy),
+                    withdrawal = stringResource(R.string.twr_withdrawal),
+                ),
                 valueColor = signedAmountColor(report.twr.twrPercent),
-                description = "Time-weighted return ${formatPercent(report.twr.twrPercent)}",
+                description = stringResource(R.string.metric_twr_desc, formatPercent(report.twr.twrPercent)),
             )
         }
     }
@@ -230,16 +238,23 @@ internal fun PerformanceLine(primary: String, secondary: String) {
     }
 }
 
-internal fun twrCaption(report: TwrReport): String {
+internal fun twrCaption(
+    report: TwrReport,
+    none: String = "0 sub-period(s)",
+    counted: String? = null,
+    externalBuy: String = "external buy",
+    withdrawal: String = "withdrawal",
+): String {
     val periods = report.subPeriods
-    if (periods.isEmpty()) return "0 sub-period(s)"
+    if (periods.isEmpty()) return none
     val span = "${periods.first().from}–${periods.last().to}"
     val splits = periods.mapNotNull { it.split }.distinct()
-    val splitLabel = splits.takeIf { it.isNotEmpty() }?.joinToString { it.caption() }
-    return listOfNotNull("${periods.size} sub-period(s)", span, splitLabel).joinToString(" · ")
-}
-
-private fun TwrSplit.caption(): String = when (this) {
-    TwrSplit.EXTERNAL_BUY -> "external buy"
-    TwrSplit.WITHDRAWAL -> "withdrawal"
+    val splitLabel = splits.takeIf { it.isNotEmpty() }?.joinToString {
+        when (it) {
+            TwrSplit.EXTERNAL_BUY -> externalBuy
+            TwrSplit.WITHDRAWAL -> withdrawal
+        }
+    }
+    val label = counted ?: "${periods.size} sub-period(s)"
+    return listOfNotNull(label, span, splitLabel).joinToString(" · ")
 }

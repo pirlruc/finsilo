@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.vault.VaultRecord
 
 /** Switches the unlocked ledger. Each vault keeps its own database file and PIN. */
@@ -24,7 +26,7 @@ internal fun VaultSwitcherCard(vaults: List<VaultRecord>, activeId: String, onSw
     var label by remember { mutableStateOf("") }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Vaults", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.vault_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 "Each vault is its own database and PIN. The original ledger stays in finsilo.db.",
                 style = MaterialTheme.typography.bodySmall,
@@ -38,14 +40,14 @@ internal fun VaultSwitcherCard(vaults: List<VaultRecord>, activeId: String, onSw
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("New vault") },
+                label = { Text(stringResource(R.string.vault_new)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(onClick = {
                 onCreate(label)
                 label = ""
-            }) { Text("Add vault") }
+            }) { Text(stringResource(R.string.vault_add)) }
         }
     }
 }

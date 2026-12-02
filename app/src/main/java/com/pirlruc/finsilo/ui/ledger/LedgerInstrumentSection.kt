@@ -10,8 +10,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.TransactionType
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -23,12 +25,12 @@ internal fun LedgerInstrumentSection(state: LedgerUiState, instrument: LedgerIns
             FilterChip(
                 selected = state.newInstrument,
                 onClick = { instrument.onNewInstrument(true) },
-                label = { Text("New instrument") },
+                label = { Text(stringResource(R.string.instrument_new)) },
             )
             FilterChip(
                 selected = !state.newInstrument,
                 onClick = { instrument.onNewInstrument(false) },
-                label = { Text("Existing") },
+                label = { Text(stringResource(R.string.instrument_existing)) },
             )
         }
     }
@@ -54,7 +56,7 @@ internal fun LedgerInstrumentSection(state: LedgerUiState, instrument: LedgerIns
         OutlinedTextField(
             value = state.unitPriceNative,
             onValueChange = amounts.onPrice,
-            label = { Text("Interest amount (native)") },
+            label = { Text(stringResource(R.string.instrument_interest)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),

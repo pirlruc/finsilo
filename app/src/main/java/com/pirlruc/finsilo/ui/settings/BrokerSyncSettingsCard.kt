@@ -15,8 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.security.DatabaseKeyStore
 
 /** Read-only broker credentials and a WebDAV app password. Blank fields keep the stored value. */
@@ -34,7 +36,7 @@ internal fun BrokerSyncSettingsCard(keys: DatabaseKeyStore) {
     var message by remember { mutableStateOf<String?>(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Other brokers and WebDAV", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.brokers_other), style = MaterialTheme.typography.titleMedium)
             Text(
                 "IBKR Flex, Kraken ledgers, and Coinbase fills are read-only. WebDAV stores the encrypted backup. Secrets stay on this device.",
                 style = MaterialTheme.typography.bodySmall,
@@ -54,7 +56,7 @@ internal fun BrokerSyncSettingsCard(keys: DatabaseKeyStore) {
                     keys.setCoinbase(coinbaseName, coinbaseKey) &&
                     keys.setWebDav(webDavUrl, webDavUser, webDavPassword)
                 message = if (ok) "Stored on this device" else "Could not store the settings"
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.ledger_save)) }
             keys.brokerSyncStatus()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

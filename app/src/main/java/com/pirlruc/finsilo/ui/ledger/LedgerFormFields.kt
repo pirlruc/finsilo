@@ -7,7 +7,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.AssetType
 import com.pirlruc.finsilo.domain.model.Currency
 import com.pirlruc.finsilo.domain.model.TransactionType
@@ -23,24 +25,26 @@ internal fun NewInstrumentFields(
     onQuoteSymbol: (String) -> Unit,
 ) {
     OutlinedTextField(state.symbol, onSymbol, label = {
-        Text("Symbol / display ticker")
+        Text(stringResource(R.string.form_symbol))
     }, singleLine = true, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(state.name, onName, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(state.name, onName, label = {
+        Text(stringResource(R.string.hold_name))
+    }, singleLine = true, modifier = Modifier.fillMaxWidth())
     TypePicker(state.assetType, onAssetType)
     CurrencyPicker(state.currency, onCurrency)
     OutlinedTextField(
         state.isin,
         onIsin,
-        label = { Text("ISIN (optional)") },
-        supportingText = { Text("Store PPR / fund identifiers separately from the display name.") },
+        label = { Text(stringResource(R.string.form_isin)) },
+        supportingText = { Text(stringResource(R.string.form_isin_help)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         state.quoteSymbol,
         onQuoteSymbol,
-        label = { Text("Quote symbol (optional)") },
-        supportingText = { Text("Listed ticker for Stooq / Alpha Vantage. Leave blank for unlisted PPR NAV.") },
+        label = { Text(stringResource(R.string.form_quote)) },
+        supportingText = { Text(stringResource(R.string.form_quote_help)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -98,7 +102,7 @@ internal fun TradeAmountFields(state: LedgerUiState, onQuantity: (String) -> Uni
     OutlinedTextField(
         value = state.feesEur,
         onValueChange = onFees,
-        label = { Text("Fees EUR") },
+        label = { Text(stringResource(R.string.form_fees)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth(),
@@ -110,9 +114,9 @@ internal fun FxField(state: LedgerUiState, onFx: (String) -> Unit) {
     OutlinedTextField(
         value = state.eurPerUsd,
         onValueChange = onFx,
-        label = { Text("EUR per 1 USD") },
+        label = { Text(stringResource(R.string.form_fx)) },
         supportingText = {
-            Text("USD market quotes (CoinGecko, commodities, US listings) convert as quote × this rate.")
+            Text(stringResource(R.string.form_fx_help))
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

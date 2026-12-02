@@ -1,6 +1,7 @@
 package com.pirlruc.finsilo.ui.lock
 
 import androidx.biometric.BiometricPrompt
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.security.AppLockRepository
 import com.pirlruc.finsilo.data.security.LedgerKeySession
 import com.pirlruc.finsilo.domain.lock.AppLockCrypto
@@ -671,6 +672,38 @@ class LockViewModelTest {
         assertTrue(viewModel.state.value.unlocked)
         applyBiometricResult(viewModel, authResult(null))
         assertEquals("Biometric unlock failed", viewModel.state.value.error)
+    }
+
+    @Test
+    fun setupRejectsAShortOrMismatchedPinAndVaultSwitchLocksAgain() {
+        val viewModel = LockViewModel(FakeAppLock(setup = false), dispatcher, { 1L })
+        viewModel.setPin("12")
+        viewModel.setPinConfirm("12")
+        viewModel.setRecoveryConfirm(true)
+        viewModel.completeSetup()
+        assertEquals("PIN must be 4–8 digits.", viewModel.state.value.error)
+        viewModel.setPin("1234")
+        viewModel.setPinConfirm("5678")
+        viewModel.completeSetup()
+        assertEquals("PIN confirmation does not match.", viewModel.state.value.error)
+        viewModel.setPinConfirm("1234")
+        viewModel.completeSetup()
+        assertTrue(viewModel.state.value.unlocked)
+        viewModel.lockForVaultSwitch()
+        assertFalse(viewModel.state.value.unlocked)
+        assertEquals("", viewModel.state.value.pin)
+        viewModel.showRecover(true)
+        viewModel.setRecoveryTyped("WRONGCODEWRONGCODE")
+        viewModel.setPinConfirm("1234")
+        viewModel.recoverAndResetPin()
+        assertEquals("Recovery code does not match.", viewModel.state.value.error)
+        assertFalse(viewModel.state.value.unlocked)
+    }
+
+    @Test
+    fun userTextKeepsTheEnglishFallbackWithoutResources() {
+        val viewModel = LockViewModel(FakeAppLock(), dispatcher, { 1L })
+        assertEquals("Could not store the lock.", viewModel.userText(R.string.lock_store_failed, "Could not store the lock."))
     }
 
     private fun aesKey(): Key = KeyGenerator.getInstance("AES").apply { init(128) }.generateKey()

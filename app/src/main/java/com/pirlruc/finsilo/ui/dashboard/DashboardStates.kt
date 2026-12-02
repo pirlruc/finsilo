@@ -14,8 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.ui.importcsv.BrokerImportCard
 import com.pirlruc.finsilo.ui.importcsv.BrokerImportUiState
 
@@ -36,7 +38,7 @@ internal fun EmptyState(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("No holdings yet", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         Text(
             "This dashboard reads the on-device encrypted ledger. Add a buy or sell, import a broker CSV, or load a synthetic sample.",
@@ -44,7 +46,7 @@ internal fun EmptyState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onAddTransaction) { Text("Add transaction") }
+        Button(onClick = onAddTransaction) { Text(stringResource(R.string.chrome_add)) }
         Spacer(Modifier.height(12.dp))
         BrokerImportCard(
             state = importState,
@@ -56,14 +58,14 @@ internal fun EmptyState(
             onPickerError = onPickerError,
         )
         Spacer(Modifier.height(12.dp))
-        Button(onClick = onLoadSample) { Text("Load sample portfolio") }
+        Button(onClick = onLoadSample) { Text(stringResource(R.string.empty_sample)) }
     }
 }
 
 @Composable
 internal fun ErrorState(message: String) {
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text("Could not load dashboard", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.dash_error), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Text(message, color = MaterialTheme.colorScheme.error)
     }

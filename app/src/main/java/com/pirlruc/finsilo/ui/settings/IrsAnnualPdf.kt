@@ -2,12 +2,15 @@ package com.pirlruc.finsilo.ui.settings
 
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.performance.IrsAnnualCsv
 import com.pirlruc.finsilo.domain.performance.IrsAnnualRow
 import java.io.ByteArrayOutputStream
 
 /** Printable PDF of the annual IRS rows. This is not the official XML and not tax advice. */
 object IrsAnnualPdf {
+    internal val titleRes: Int = R.string.pdf_irs
+
     fun write(rows: List<IrsAnnualRow>): ByteArray {
         val document = PdfDocument()
         val paint = Paint().apply { textSize = 10f }

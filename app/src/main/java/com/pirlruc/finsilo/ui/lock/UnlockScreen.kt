@@ -9,10 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.lock.AppLockCrypto
 
 @Composable
@@ -45,7 +47,7 @@ private fun UnlockForm(
     val showPin = !state.biometric || !state.biometricAvailable || state.pinFallback
     LockScreenColumn {
         FinSiloBrand()
-        Text("Unlock the silo", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.unlock_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         UnlockHint(showPin)
         if (showPin) {
             PinSecretField(state.pin, onPin, "PIN", enabled, ImeAction.Done, onDone = { if (canUnlock) onUnlock() })
@@ -53,13 +55,21 @@ private fun UnlockForm(
         LockError(state.error)
         LockWorkingIndicator(state.working)
         if (showPin) {
-            Button(onClick = onUnlock, enabled = canUnlock, modifier = Modifier.fillMaxWidth()) { Text("Unlock") }
+            Button(onClick = onUnlock, enabled = canUnlock, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.unlock_action))
+            }
         }
         if (state.biometric && state.biometricAvailable && !state.pinFallback) {
-            Button(onClick = onBiometric, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Use biometrics") }
-            TextButton(onClick = onPinFallback, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Use PIN") }
+            Button(onClick = onBiometric, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.unlock_bio))
+            }
+            TextButton(onClick = onPinFallback, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.bio_use_pin))
+            }
         }
-        TextButton(onClick = onForgot, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Forgot PIN") }
+        TextButton(onClick = onForgot, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.unlock_forgot))
+        }
     }
 }
 
@@ -79,7 +89,7 @@ private fun SealBiometricsPane(state: LockUiState, onBiometric: () -> Unit, onSk
     val enabled = !state.working
     LockScreenColumn {
         FinSiloBrand()
-        Text("Enable biometric unlock", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.bio_enable), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "Confirm your fingerprint or face to wrap the ledger key. PIN and recovery stay available.",
             style = MaterialTheme.typography.bodyMedium,
@@ -88,9 +98,9 @@ private fun SealBiometricsPane(state: LockUiState, onBiometric: () -> Unit, onSk
         LockError(state.error)
         LockWorkingIndicator(state.working)
         Button(onClick = onBiometric, enabled = enabled && state.biometricAvailable, modifier = Modifier.fillMaxWidth()) {
-            Text("Use biometrics")
+            Text(stringResource(R.string.unlock_bio))
         }
-        TextButton(onClick = onSkip, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Skip") }
+        TextButton(onClick = onSkip, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.bio_skip)) }
     }
 }
 
@@ -105,7 +115,7 @@ fun RecoverPinScreen(
     val enabled = !state.working
     LockScreenColumn {
         FinSiloBrand()
-        Text("Recover access", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.recover_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "Enter the recovery code shown when you first set the PIN, then choose a new PIN.",
             style = MaterialTheme.typography.bodyMedium,
@@ -114,7 +124,7 @@ fun RecoverPinScreen(
         OutlinedTextField(
             value = state.pin,
             onValueChange = onRecovery,
-            label = { Text("Recovery code") },
+            label = { Text(stringResource(R.string.recover_code)) },
             singleLine = true,
             enabled = enabled,
             visualTransformation = PasswordVisualTransformation(),
@@ -124,7 +134,7 @@ fun RecoverPinScreen(
         PinSecretField(state.pinConfirm, onNewPin, "New PIN (4–8 digits)", enabled, ImeAction.Done, onSubmit)
         LockError(state.error)
         LockWorkingIndicator(state.working)
-        Button(onClick = onSubmit, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Reset PIN") }
-        TextButton(onClick = onBack, enabled = enabled) { Text("Back") }
+        Button(onClick = onSubmit, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.recover_reset)) }
+        TextButton(onClick = onBack, enabled = enabled) { Text(stringResource(R.string.settings_back)) }
     }
 }

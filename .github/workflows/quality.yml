@@ -15,41 +15,41 @@ jobs:
   pins:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-pins-verify.yml@9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+    uses: pirlruc/commondevops/.github/workflows/common-pins-verify.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     with:
-      scripts_ref: 9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+      scripts_ref: ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
       pin_script: scripts/check-analog-pins.sh
 
   drift:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-threshold-drift.yml@9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+    uses: pirlruc/commondevops/.github/workflows/common-threshold-drift.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     with:
-      scripts_ref: 9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+      scripts_ref: ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
       drift_script: scripts/check-threshold-drift.sh
     secrets:
-      checkout_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      checkout_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
 
   scaffold:
     permissions:
       contents: read
       issues: read
-    uses: pirlruc/commondevops/.github/workflows/common-scaffold-verify.yml@9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+    uses: pirlruc/commondevops/.github/workflows/common-scaffold-verify.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     with:
       blocking: true
-      scripts_ref: 9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+      scripts_ref: ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     secrets:
-      packs_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      packs_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
 
   tokens:
     if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-token-audit.yml@9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+    uses: pirlruc/commondevops/.github/workflows/common-token-audit.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     with:
-      scripts_ref: 9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+      scripts_ref: ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     secrets:
-      guardrails_token: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+      guardrails_token: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
 
   guardrails-analog:
     permissions:
@@ -62,8 +62,9 @@ jobs:
           submodules: false
       - name: Clone analog and compare Kotlin keys
         env:
-          GUARDRAILS_READ_TOKEN: ${{ secrets.GUARDRAILS_READ_TOKEN }}
+          GUARDRAILS_READ_TOKEN: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && secrets.DEPENDABOT_GITHUB_TOKEN || secrets.GUARDRAILS_READ_TOKEN }}
         run: |
           bash scripts/ci-init-guardrails.sh
           python3 scripts/read_kotlin_threshold.py statement_coverage
           python3 scripts/read_kotlin_threshold.py branch_coverage
+          python3 scripts/check-hardcoded-ui.py

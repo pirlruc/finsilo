@@ -156,7 +156,7 @@ internal fun TargetSettingsScreen(
             if (!state.loading && state.weights.values.all { it.isBlank() || it == "0" }) {
                 Text(stringResource(R.string.settings_empty))
             }
-            Text("Data", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.target_data), style = MaterialTheme.typography.titleLarge)
             trading212()
             vaults()
             Text(
@@ -164,7 +164,7 @@ internal fun TargetSettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             PortfolioToolsCard(state = tools, actions = actions.tools)
-            Text("Target allocation", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.target_allocation), style = MaterialTheme.typography.titleLarge)
             Text(
                 "Weights are percent of total NAV and must sum to 100. Drift beyond ±5% is highlighted on the dashboard.",
                 style = MaterialTheme.typography.bodySmall,
@@ -175,19 +175,19 @@ internal fun TargetSettingsScreen(
                     value = state.weights[type].orEmpty(),
                     onValueChange = { actions.onWeight(type, it) },
                     label = { Text(type.label()) },
-                    suffix = { Text("%") },
+                    suffix = { Text(stringResource(R.string.symbol_percent)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Text("Sum ${state.sum} / 100", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.target_sum, state.sum), style = MaterialTheme.typography.titleMedium)
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             state.status?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             Button(onClick = actions.onSave, enabled = !state.saving && !state.loading, modifier = Modifier.fillMaxWidth()) {
-                Text("Save targets")
+                Text(stringResource(R.string.target_save))
             }
-            Text("Security", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.target_security), style = MaterialTheme.typography.titleLarge)
             SecuritySettingsCard(
                 state = lock,
                 onToggleBiometric = actions.lock.onToggleBiometric,

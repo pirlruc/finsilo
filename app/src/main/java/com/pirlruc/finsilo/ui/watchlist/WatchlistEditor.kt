@@ -11,7 +11,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.AssetType
 import com.pirlruc.finsilo.domain.model.Currency
 import com.pirlruc.finsilo.ui.theme.label
@@ -22,18 +24,18 @@ internal fun WatchlistEditor(state: WatchlistUiState, actions: WatchlistActions)
     OutlinedTextField(
         state.symbol,
         actions.onSymbol,
-        label = { Text("Symbol") },
+        label = { Text(stringResource(R.string.home_symbol)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         state.name,
         actions.onName,
-        label = { Text("Name") },
+        label = { Text(stringResource(R.string.hold_name)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    Text("Type", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.ledger_type), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         WATCHLIST_TYPES.forEach { type ->
             FilterChip(
@@ -43,7 +45,7 @@ internal fun WatchlistEditor(state: WatchlistUiState, actions: WatchlistActions)
             )
         }
     }
-    Text("Quote currency", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.watch_currency), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Currency.entries.forEach { currency ->
             FilterChip(
@@ -53,7 +55,7 @@ internal fun WatchlistEditor(state: WatchlistUiState, actions: WatchlistActions)
             )
         }
     }
-    Button(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add to watchlist") }
+    Button(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.watch_add)) }
     Button(onClick = actions.onSync, enabled = !state.syncing, modifier = Modifier.fillMaxWidth()) {
         Text(if (state.syncing) "Refreshing…" else "Refresh quotes")
     }

@@ -5,8 +5,10 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.pirlruc.finsilo.R
 
 internal const val BIOMETRIC_PIN_FALLBACK: String = "PIN_FALLBACK"
 
@@ -35,6 +37,10 @@ internal fun rememberBiometricPrompt(
     onClosed: () -> Unit,
 ): () -> Unit {
     val activity = rememberHostActivity()
+    val unlockTitle = stringResource(R.string.bio_unlock_title)
+    val usePin = stringResource(R.string.bio_use_pin)
+    val unavailable = stringResource(R.string.bio_unavailable)
+    val failed = stringResource(R.string.bio_failed)
     val executor = remember(activity) { activity?.let { ContextCompat.getMainExecutor(it) } }
     val prompt = remember(activity, executor, onResult, onError, onClosed) {
         if (activity == null || executor == null) {
@@ -46,26 +52,26 @@ internal fun rememberBiometricPrompt(
     return launchPrompt@{
         val host = prompt
         if (host == null) {
-            onError("Unlock is unavailable.")
+            onError(unavailable)
             return@launchPrompt
         }
         val crypto = runCatching { cryptoFor(mode(), wrapBlob(), vaultId()) }.getOrElse { error ->
-            onError(error.message ?: "Biometric unlock failed")
+            onError(error.message ?: failed)
             return@launchPrompt
         }
         val started =
             runCatching {
                 host.authenticate(
                     BiometricPrompt.PromptInfo.Builder()
-                        .setTitle("Unlock FinSilo")
-                        .setNegativeButtonText("Use PIN")
+                        .setTitle(unlockTitle)
+                        .setNegativeButtonText(usePin)
                         .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
                         .build(),
                     crypto,
                 )
             }
         if (started.isFailure) {
-            onError(started.exceptionOrNull()?.message ?: "Biometric unlock failed")
+            onError(started.exceptionOrNull()?.message ?: failed)
         }
     }
 }

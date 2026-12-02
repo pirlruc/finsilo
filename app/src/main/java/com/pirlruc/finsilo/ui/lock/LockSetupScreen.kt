@@ -6,8 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import com.pirlruc.finsilo.R
 
 @Composable
 fun LockSetupScreen(
@@ -21,7 +23,7 @@ fun LockSetupScreen(
     val enabled = !state.working
     LockScreenColumn {
         FinSiloBrand()
-        Text("Protect this device copy", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "Set a PIN before the ledger opens. Optional biometrics wrap the same ledger key. " +
                 "Losing both PIN and recovery code makes this copy of the ledger unreadable.",
@@ -30,7 +32,7 @@ fun LockSetupScreen(
         )
         PinSecretField(state.pin, onPin, "PIN (4–8 digits)", enabled)
         PinSecretField(state.pinConfirm, onConfirm, "Confirm PIN", enabled, ImeAction.Done, onContinue)
-        Text("Recovery code", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.recover_code), style = MaterialTheme.typography.titleMedium)
         RecoveryCodeRow(state.recoveryCode, enabled)
         Text(
             "Write this down offline. It is not shown again. The PIN and this code wrap the SQLCipher key.",
@@ -43,6 +45,8 @@ fun LockSetupScreen(
         }
         LockError(state.error)
         LockWorkingIndicator(state.working)
-        Button(onClick = onContinue, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("Continue") }
+        Button(onClick = onContinue, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.setup_continue))
+        }
     }
 }

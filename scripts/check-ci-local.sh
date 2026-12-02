@@ -12,6 +12,7 @@ python3 scripts/read_kotlin_threshold.py doc_coverage >/dev/null
 python3 scripts/check-detekt-complexity.py
 python3 scripts/check-lint-exceptions.py
 python3 scripts/check-android-profile.py
+python3 scripts/check-hardcoded-ui.py
 python3 scripts/lint-doc-links.py --root "$ROOT"
 bash scripts/run-shellcheck.sh
 ./gradlew :domain:ktlintCheck :domain:detekt :domain:test :domain:koverVerify :domain:dokkaGenerate

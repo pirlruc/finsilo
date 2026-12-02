@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.domain.market.MarketFeed
 import com.pirlruc.finsilo.domain.market.QuoteSeed
@@ -44,6 +45,7 @@ class WatchlistViewModel(
     private val repository: RoomPortfolioRepository,
     private val feed: MarketFeed,
     private val today: () -> LocalDate = { LocalDate.now() },
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(WatchlistUiState())
     val state: StateFlow<WatchlistUiState> = _state.asStateFlow()
@@ -63,7 +65,7 @@ class WatchlistViewModel(
     fun add() {
         val symbol = _state.value.symbol.trim()
         if (symbol.isEmpty()) {
-            _state.update { it.copy(error = "Symbol is required.") }
+            _state.update { it.copy(error = text.get(R.string.watch_symbol, "Symbol is required.")) }
             return
         }
         viewModelScope.launch { addItem(symbol) }
@@ -85,7 +87,9 @@ class WatchlistViewModel(
 
     fun sync() {
         viewModelScope.launch {
-            _state.update { it.copy(syncing = true, error = null, status = "Refreshing watchlist quotes…") }
+            _state.update {
+                it.copy(syncing = true, error = null, status = text.get(R.string.watch_refreshing, "Refreshing watchlist quotes…"))
+            }
             runCatching {
                 val current = repository.loadWatchlist()
                 val prefs = repository.loadRatingAlerts()
@@ -93,11 +97,27 @@ class WatchlistViewModel(
                 repository.replaceWatchlistQuotes(result.quotes)
                 result
             }.onSuccess { result ->
-                val extra = if (result.failures.isEmpty()) "" else " (${result.failures.size} skipped)"
-                _state.update { it.copy(syncing = false, status = "Updated ${result.quotes.size} watchlist rows$extra") }
+                val extra = if (result.failures.isEmpty()) {
+                    ""
+                } else {
+                    text.get(R.string.watch_skipped, " (%1\$d skipped)", result.failures.size)
+                }
+                _state.update {
+                    it.copy(
+                        syncing = false,
+                        status = text.get(
+                            R.string.watch_updated,
+                            "Updated %1\$d watchlist rows%2\$s",
+                            result.quotes.size,
+                            extra,
+                        ),
+                    )
+                }
                 reload()
             }.onFailure { error ->
-                _state.update { it.copy(syncing = false, error = error.message ?: "Watchlist sync failed") }
+                _state.update {
+                    it.copy(syncing = false, error = error.message ?: text.get(R.string.watch_failed, "Watchlist sync failed"))
+                }
             }
         }
     }
@@ -146,7 +166,11 @@ class WatchlistViewModel(
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                WatchlistViewModel(container.repository, container.marketFeed)
+                WatchlistViewModel(
+                    container.repository,
+                    container.marketFeed,
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
+                )
             }
         }
     }

@@ -25,6 +25,7 @@ class NavWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_nav_value, context.getString(R.string.widget_nav_empty))
             views.setTextViewText(R.id.widget_nav_date, "")
         } else {
+            val eur = NumberFormat.getCurrencyInstance(Locale.getDefault())
             views.setTextViewText(R.id.widget_nav_value, eur.format(point.valueEur))
             views.setTextViewText(R.id.widget_nav_date, point.date.toString())
         }
@@ -40,9 +41,6 @@ class NavWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private val eur: NumberFormat =
-            NumberFormat.getCurrencyInstance(Locale.Builder().setLanguage("pt").setRegion("PT").build())
-
         /** Refresh every instance from the cached last NAV point. */
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)

@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.RatingAlertPref
 import com.pirlruc.finsilo.domain.model.RatingAlertScope
 import com.pirlruc.finsilo.domain.model.WatchlistItem
@@ -43,8 +45,8 @@ internal fun WatchlistItems(state: WatchlistUiState, onRemove: (String) -> Unit,
                 }
             }
             Column {
-                TextButton(onClick = { alerting = item }) { Text("Alert") }
-                TextButton(onClick = { onRemove(item.id) }) { Text("Remove") }
+                TextButton(onClick = { alerting = item }) { Text(stringResource(R.string.watch_alert)) }
+                TextButton(onClick = { onRemove(item.id) }) { Text(stringResource(R.string.watch_remove)) }
             }
         }
     }
@@ -67,7 +69,7 @@ private fun WatchlistAlertDialog(item: WatchlistItem, pref: RatingAlertPref?, on
     var levels by remember { mutableStateOf(RatingAlertPref.effective(pref, RatingAlertScope.WATCHLIST)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${item.symbol} rating alerts") },
+        title = { Text(stringResource(R.string.watch_rating_alerts, item.symbol)) },
         text = {
             com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
             RatingLevelColumn(levels) { rating, checked ->
@@ -76,9 +78,9 @@ private fun WatchlistAlertDialog(item: WatchlistItem, pref: RatingAlertPref?, on
         },
         confirmButton = {
             TextButton(onClick = { onSave(RatingAlertPref(item.id, RatingAlertScope.WATCHLIST, levels)) }) {
-                Text("Save")
+                Text(stringResource(R.string.ledger_save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }

@@ -27,8 +27,8 @@ class PortfolioAlertNotifier(private val context: Context) {
             val notification =
                 Notification.Builder(context, channelId(alert.channel))
                     .setSmallIcon(R.drawable.ic_stat_silo)
-                    .setContentTitle(if (locked) "Portfolio alert" else alert.title)
-                    .setContentText(if (locked) "Open FinSilo to view" else alert.body)
+                    .setContentTitle(if (locked) context.getString(R.string.notify_title) else alert.title)
+                    .setContentText(if (locked) context.getString(R.string.notify_open) else alert.body)
                     .setAutoCancel(true)
                     .setVisibility(Notification.VISIBILITY_PRIVATE)
                     .setPublicVersion(redacted(channelId(alert.channel)))
@@ -47,10 +47,10 @@ class PortfolioAlertNotifier(private val context: Context) {
     }
 
     private fun ensureChannels(manager: NotificationManager) {
-        manager.createNotificationChannel(channel(CHANNEL_RATING, "Rating changes"))
-        manager.createNotificationChannel(channel(CHANNEL_CROSS, "SMA crosses"))
-        manager.createNotificationChannel(channel(CHANNEL_DRIFT, "Allocation drift"))
-        manager.createNotificationChannel(channel(CHANNEL_THRESHOLD, "Price thresholds"))
+        manager.createNotificationChannel(channel(CHANNEL_RATING, context.getString(R.string.notify_rating)))
+        manager.createNotificationChannel(channel(CHANNEL_CROSS, context.getString(R.string.notify_cross)))
+        manager.createNotificationChannel(channel(CHANNEL_DRIFT, context.getString(R.string.notify_drift)))
+        manager.createNotificationChannel(channel(CHANNEL_THRESHOLD, context.getString(R.string.notify_threshold)))
     }
 
     private fun channel(id: String, name: String): NotificationChannel =
@@ -65,8 +65,8 @@ class PortfolioAlertNotifier(private val context: Context) {
 
     private fun redacted(channelId: String): Notification = Notification.Builder(context, channelId)
         .setSmallIcon(R.drawable.ic_stat_silo)
-        .setContentTitle("Portfolio alert")
-        .setContentText("Open FinSilo to view")
+        .setContentTitle(context.getString(R.string.notify_title))
+        .setContentText(context.getString(R.string.notify_open))
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .build()
 

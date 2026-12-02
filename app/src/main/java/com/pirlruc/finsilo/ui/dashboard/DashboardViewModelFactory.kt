@@ -13,6 +13,7 @@ internal fun createDashboardViewModel(container: AppContainer): DashboardViewMod
         container.getDashboard,
         container,
         notify = { notifier.publish(it) },
+        text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
     )
 }
 

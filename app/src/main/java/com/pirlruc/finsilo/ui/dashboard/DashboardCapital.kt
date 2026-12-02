@@ -11,8 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.AllocationReport
 import com.pirlruc.finsilo.domain.model.BrokerCapital
 import com.pirlruc.finsilo.ui.formatEur
@@ -23,11 +25,9 @@ import java.math.BigDecimal
 internal fun CapitalCard(allocation: AllocationReport) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Capital", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.capital_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "Money put in is deposits minus withdrawals. Uninvested cash is leftover EUR after that broker's trades; " +
-                    "a later import can spend cash you deposited at another broker. " +
-                    "Cash interest is sweep income on uninvested cash, not extra deposits.",
+                stringResource(R.string.capital_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

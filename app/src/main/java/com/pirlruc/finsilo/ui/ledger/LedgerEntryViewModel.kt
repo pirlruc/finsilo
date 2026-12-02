@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.domain.market.MarketFeed
 import com.pirlruc.finsilo.domain.market.QuoteSeed
@@ -37,6 +38,7 @@ class LedgerEntryViewModel(
     private val ledger: PositionLedger = PositionLedger(),
     private val manualQuote: RecordManualQuoteUseCase = RecordManualQuoteUseCase(),
     private val worker: CoroutineDispatcher = Dispatchers.IO,
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(LedgerUiState())
     val state: StateFlow<LedgerUiState> = _state.asStateFlow()
@@ -126,7 +128,7 @@ class LedgerEntryViewModel(
     fun saveTemplate(label: String) {
         val current = _state.value
         if (current.type !in LedgerTemplateActions.types) {
-            _state.update { it.copy(error = "Templates cover buy, interest, and cash deposit only.") }
+            _state.update { it.copy(error = text.get(R.string.vm_template_types, "Templates cover buy, interest, and cash deposit only.")) }
             return
         }
         viewModelScope.launch {
@@ -134,11 +136,14 @@ class LedgerEntryViewModel(
             runCatching { LedgerTemplateActions.persist(repository, template) }
                 .onSuccess {
                     _state.update {
-                        it.copy(templates = it.templates + template, status = "Template saved. It did not post a transaction.")
+                        it.copy(
+                            templates = it.templates + template,
+                            status = text.get(R.string.vm_template_saved, "Template saved. It did not post a transaction."),
+                        )
                     }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(error = error.message ?: "Could not save template") }
+                    _state.update { it.copy(error = error.message ?: text.get(R.string.vm_template_failed, "Could not save template")) }
                 }
         }
     }
@@ -201,7 +206,11 @@ class LedgerEntryViewModel(
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                LedgerEntryViewModel(container.repository, container.marketFeed)
+                LedgerEntryViewModel(
+                    container.repository,
+                    container.marketFeed,
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
+                )
             }
         }
     }

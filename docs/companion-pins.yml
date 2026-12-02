@@ -16,12 +16,12 @@ scaffold:
   sha: "1fca8a3b79c10d38d5b39747d2363070a07503da"
 
 methodologies:
-  tag: "1.12.2"
+  tag: "1.12.1"
 
 androiddevops:
-  tag: "1.12.1"
-  sha: "642655907a2cfd8cfbe717bf4294a26289f37d22"
+  tag: "1.12.2"
+  sha: "ba380335ef20e4e8546e1b3112157c1c47cc09b9"
 
 commondevops:
-  tag: "v6.11.0"
-  sha: "9350e95cbb130219be113d8737469cd7c39f155c"
+  tag: "v6.12.0"
+  sha: "ff65e7efbb7eea67bd659f886db0adb399f3a3f5"

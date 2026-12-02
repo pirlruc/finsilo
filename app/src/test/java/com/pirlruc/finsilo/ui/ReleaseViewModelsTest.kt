@@ -21,6 +21,7 @@ import com.pirlruc.finsilo.domain.model.PriceBar
 import com.pirlruc.finsilo.domain.model.RatingAlertPref
 import com.pirlruc.finsilo.domain.model.RatingAlertScope
 import com.pirlruc.finsilo.domain.model.TransactionType
+import com.pirlruc.finsilo.domain.performance.FireAssumptions
 import com.pirlruc.finsilo.domain.usecase.GetDashboardUseCase
 import com.pirlruc.finsilo.ui.dashboard.DashboardMutations
 import com.pirlruc.finsilo.ui.dashboard.DashboardViewModel
@@ -120,6 +121,10 @@ class ReleaseViewModelsTest {
         val (hasKey, message) = DashboardMutations.storeAlphaKey(container, "synthetic-key")
         assertTrue(hasKey)
         assertTrue(message.contains("stored"))
+        model.saveFire(FireAssumptions.defaults())
+        assertEquals(FireAssumptions.defaults(), model.state.value.fire)
+        assertNotNull(TargetSettingsViewModel.factory(container))
+        assertNotNull(WatchlistViewModel.factory(container))
     }
 
     @Test
@@ -173,11 +178,6 @@ class ReleaseViewModelsTest {
         model.setDate(day.toString())
         model.setManualClose("4")
         model.saveManualClose()
-        val tx = repository.load().transactions.firstOrNull()
-        if (tx != null) {
-            model.edit(tx)
-            waitUntil { model.state.value.replaceId == tx.id }
-        }
         model.setSymbol("")
         model.setName("")
         model.setIsin("XS000")

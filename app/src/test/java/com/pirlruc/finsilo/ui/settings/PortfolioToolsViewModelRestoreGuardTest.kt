@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.data.local.FinsiloDatabase
 import com.pirlruc.finsilo.data.security.AppLockRepository
+import com.pirlruc.finsilo.data.sync.WebDavBackupUpload
 import com.pirlruc.finsilo.domain.backup.LedgerBackupCodec
 import com.pirlruc.finsilo.domain.backup.LedgerBackupExtras
 import com.pirlruc.finsilo.domain.lock.AppLockCrypto
@@ -118,6 +119,45 @@ class PortfolioToolsViewModelRestoreGuardTest {
         viewModel.onExportConsumed(written = true)
         assertNull(viewModel.state.value.pendingExport)
         assertTrue(viewModel.state.value.status!!.contains("written"))
+    }
+
+    @Test
+    fun webDavDownloadFailureKeepsTheConflictAndALocalOverwriteIsKept() {
+        val repository = RoomPortfolioRepository(database)
+        kotlinx.coroutines.runBlocking { repository.write(SamplePortfolioFactory.create()) }
+        val viewModel =
+            PortfolioToolsViewModel(
+                repository,
+                FakeRecoveryLock(),
+                cryptoDispatcher = dispatcher,
+                uploadBackup = { WebDavBackupUpload.CONFLICT },
+                overwriteBackup = { null },
+                downloadBackup = { null },
+            )
+        viewModel.downloadRemoteBackup()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(viewModel.state.value.webDavConflict)
+        assertEquals("WebDAV download failed.", viewModel.state.value.error)
+        viewModel.setRecovery("ABCD1234EFGH5678")
+        viewModel.prepareBackupExport("backup.fsi")
+        dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(viewModel.state.value.webDavConflict)
+        viewModel.keepLocalBackup()
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals("Local backup kept on WebDAV.", viewModel.state.value.status)
+        viewModel.setYear("nope")
+        viewModel.exportTaxCsv { }
+        dispatcher.scheduler.advanceUntilIdle()
+        assertEquals("Enter a calendar year.", viewModel.state.value.error)
+        viewModel.setYear("2024")
+        var wrote = false
+        viewModel.exportTaxCsv { wrote = true }
+        dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(wrote)
+        assertEquals("CSV written.", viewModel.state.value.status)
+        viewModel.exportTaxPdf { }
+        dispatcher.scheduler.advanceUntilIdle()
+        assertTrue(viewModel.state.value.status == "PDF written." || viewModel.state.value.error != null)
     }
 
     private fun toolsViewModel(

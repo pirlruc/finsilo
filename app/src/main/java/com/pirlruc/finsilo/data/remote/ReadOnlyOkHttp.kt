@@ -39,6 +39,7 @@ class OkHttpBrokerCall(private val client: okhttp3.OkHttpClient = trading212Http
 class OkHttpWebDavCall(private val client: okhttp3.OkHttpClient = trading212HttpClient()) {
     suspend fun call(method: String, url: String, headers: Map<String, String>, body: ByteArray): WebDavExchange {
         if (method != "PROPFIND" && method != "PUT" && method != "GET") throw IOException("WebDAV method refused")
+        if (!url.startsWith("https://")) throw IOException("WebDAV requires HTTPS")
         return withContext(Dispatchers.IO) {
             val builder = Request.Builder().url(url)
             headers.forEach { (name, value) -> builder.header(name, value) }

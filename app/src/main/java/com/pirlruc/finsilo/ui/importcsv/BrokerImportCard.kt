@@ -16,8 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.importcsv.ImportSymbolDraft
 import com.pirlruc.finsilo.ui.settings.BoundedBytes
 import java.nio.charset.Charset
@@ -47,7 +49,7 @@ fun BrokerImportCard(
         }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Broker CSV import", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.import_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (state.reviewing) {
                 ImportReviewList(state.drafts, state.importing, onQuoteSymbol, onConfirmReview, onCancelReview)
             } else {
@@ -97,7 +99,7 @@ private fun ImportReviewList(
         OutlinedTextField(
             value = draft.quoteSymbol,
             onValueChange = { onQuoteSymbol(draft.key, it) },
-            label = { Text("${draft.symbol} quote symbol") },
+            label = { Text(stringResource(R.string.import_quote, draft.symbol)) },
             supportingText = {
                 val warning = draft.quoteWarning
                 Text(warning ?: draft.name)
@@ -112,7 +114,7 @@ private fun ImportReviewList(
         Text(if (importing) "Importing…" else "Import lots")
     }
     TextButton(onClick = onCancelReview, enabled = !importing, modifier = Modifier.fillMaxWidth()) {
-        Text("Cancel")
+        Text(stringResource(R.string.action_cancel))
     }
 }
 

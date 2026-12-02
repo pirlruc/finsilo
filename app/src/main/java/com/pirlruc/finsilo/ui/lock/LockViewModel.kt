@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.security.AppLockRepository
 import com.pirlruc.finsilo.data.security.AppLockStore
 import com.pirlruc.finsilo.data.security.DatabaseKeyStore
@@ -65,6 +66,7 @@ class LockViewModel(
     private val evictLedger: () -> Unit = {},
     private val sessionGraceMs: Long = SESSION_GRACE_MS,
     private val currentVault: () -> String = { VaultRegistry.DEFAULT_ID },
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(LockUiState(setupComplete = store.isSetup(), biometric = store.biometricEnabled()))
     val state: StateFlow<LockUiState> = _state.asStateFlow()
@@ -105,6 +107,8 @@ class LockViewModel(
     fun showRecover(value: Boolean) = _state.update { it.copy(recovering = value, pin = "", error = null) }
 
     fun setError(message: String?) = _state.update { it.copy(error = message) }
+
+    internal fun userText(id: Int, english: String): String = text.get(id, english)
 
     fun setBiometricPromptActive(active: Boolean) {
         biometricPromptActive = active
@@ -195,7 +199,9 @@ class LockViewModel(
 
     fun unlockWithBiometric() {
         if (keys != null && !keys.isSessionOpen()) {
-            _state.update { it.copy(error = "Unlock with biometrics failed. Enter PIN.", pinFallback = true) }
+            _state.update {
+                it.copy(error = text.get(R.string.lock_bio_pin, "Unlock with biometrics failed. Enter PIN."), pinFallback = true)
+            }
             return
         }
         runLockAction {
@@ -220,7 +226,9 @@ class LockViewModel(
     private fun acceptUnwrappedKey(key: ByteArray) {
         val gate = keys
         if (gate != null && !gate.unlockWithUnwrappedKey(key)) {
-            _state.update { it.copy(error = "Unlock with biometrics failed. Enter PIN.", pinFallback = true) }
+            _state.update {
+                it.copy(error = text.get(R.string.lock_bio_pin, "Unlock with biometrics failed. Enter PIN."), pinFallback = true)
+            }
             return
         }
         store.clearUnlockFailures()
@@ -243,14 +251,16 @@ class LockViewModel(
         val stored = keys?.persistBiometricWrap(blob) ?: true
         if (!stored || !store.setBiometricEnabled(true)) {
             keys?.persistBiometricWrap(null)
-            _state.update { it.copy(error = "Could not store biometric unlock.", pendingBiometricSeal = false) }
+            _state.update {
+                it.copy(error = text.get(R.string.lock_bio_store, "Could not store biometric unlock."), pendingBiometricSeal = false)
+            }
             return
         }
         _state.update {
             it.copy(
                 pendingBiometricSeal = false,
                 biometric = true,
-                status = "Biometric unlock enabled.",
+                status = text.get(R.string.lock_bio_enabled, "Biometric unlock enabled."),
                 error = null,
             )
         }
@@ -308,7 +318,7 @@ class LockViewModel(
                 block()
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                _state.update { it.copy(error = error.message ?: "Could not unlock the ledger.") }
+                _state.update { it.copy(error = error.message ?: text.get(R.string.lock_unlock_failed, "Could not unlock the ledger.")) }
             } finally {
                 inFlight.set(false)
                 _state.update { it.copy(working = false) }
@@ -336,7 +346,7 @@ class LockViewModel(
     private fun unwrapLedgerForPin(pin: String): Boolean {
         val gate = keys ?: return true
         if (!gate.unlockWithPin(pin)) {
-            _state.update { it.copy(error = "Could not unlock the ledger.") }
+            _state.update { it.copy(error = text.get(R.string.lock_unlock_failed, "Could not unlock the ledger.")) }
             return false
         }
         if (gate.needsWrapUpgrade()) {
@@ -380,9 +390,19 @@ class LockViewModel(
 
     private fun setupValidationError(current: LockUiState): String? {
         if (!AppLockCrypto.pinOk(current.pin) || current.pin != current.pinConfirm) {
-            return if (!AppLockCrypto.pinOk(current.pin)) "PIN must be 4–8 digits." else "PIN confirmation does not match."
+            return if (!AppLockCrypto.pinOk(
+                    current.pin,
+                )
+            ) {
+                text.get(
+                    R.string.lock_pin_digits,
+                    "PIN must be 4–8 digits.",
+                )
+            } else {
+                text.get(R.string.lock_pin_mismatch, "PIN confirmation does not match.")
+            }
         }
-        if (!current.recoveryConfirm) return "Confirm that you saved the recovery code."
+        if (!current.recoveryConfirm) return text.get(R.string.lock_confirm_recovery, "Confirm that you saved the recovery code.")
         return null
     }
 
@@ -390,7 +410,7 @@ class LockViewModel(
         keys?.discardOrphanWraps()
         productionStores()?.let { (dbKeys, lock) ->
             if (dbKeys.provisionWithLock(lock, current.pin, current.recoveryCode)) return true
-            _state.update { it.copy(error = "Could not store the lock.") }
+            _state.update { it.copy(error = text.get(R.string.lock_store_failed, "Could not store the lock.")) }
             return false
         }
         return persistSetupTwoStep(current)
@@ -398,13 +418,13 @@ class LockViewModel(
 
     private fun persistSetupTwoStep(current: LockUiState): Boolean {
         if (keys != null && !keys.provision(current.pin, current.recoveryCode)) {
-            _state.update { it.copy(error = "Could not wrap the database key.") }
+            _state.update { it.copy(error = text.get(R.string.lock_wrap_failed, "Could not wrap the database key.")) }
             return false
         }
         if (store.setup(current.pin, current.recoveryCode, biometric = false)) return true
         keys?.evictSession()
         keys?.discardOrphanWraps()
-        _state.update { it.copy(error = "Could not store the lock.") }
+        _state.update { it.copy(error = text.get(R.string.lock_store_failed, "Could not store the lock.")) }
         return false
     }
 
@@ -423,7 +443,11 @@ class LockViewModel(
 
     private fun recoverLedger(current: LockUiState): String? {
         val gate = keys
-        if (gate != null && !gate.unlockWithRecovery(current.pin)) return "Could not unlock the ledger."
+        if (gate != null &&
+            !gate.unlockWithRecovery(current.pin)
+        ) {
+            return text.get(R.string.lock_unlock_failed, "Could not unlock the ledger.")
+        }
         productionStores()?.let { (dbKeys, lock) -> return recoverLedgerAtomic(dbKeys, lock, current) }
         return recoverLedgerTwoStep(gate, current)
     }
@@ -432,33 +456,33 @@ class LockViewModel(
         if (dbKeys.needsWrapUpgrade()) {
             return wrapOrError(dbKeys.finishLegacyMigrationWithPinHash(lock, current.pinConfirm, current.pin))
         }
-        return if (dbKeys.rewrapPinWithLock(lock, current.pinConfirm)) null else "Could not reset PIN."
+        return if (dbKeys.rewrapPinWithLock(lock, current.pinConfirm)) null else text.get(R.string.lock_reset_pin, "Could not reset PIN.")
     }
 
     private fun recoverLedgerTwoStep(gate: LedgerKeySession?, current: LockUiState): String? {
         if (gate != null) rewrapAfterRecovery(gate, current)?.let { return it }
         if (store.resetPin(current.pinConfirm)) return null
         keys?.rollbackLastWrap()
-        return "Could not reset PIN."
+        return text.get(R.string.lock_reset_pin, "Could not reset PIN.")
     }
 
     private fun recoveryUnlockError(current: LockUiState): String? {
         lockoutError()?.let { return it }
         if (!store.verifyRecovery(current.pin)) {
             store.recordFailedUnlock(nowMs())
-            return failedSecretMessage("Recovery code does not match.")
+            return failedSecretMessage(text.get(R.string.lock_recovery_mismatch, "Recovery code does not match."))
         }
-        if (!AppLockCrypto.pinOk(current.pinConfirm)) return "Choose a new 4–8 digit PIN."
+        if (!AppLockCrypto.pinOk(current.pinConfirm)) return text.get(R.string.lock_new_pin, "Choose a new 4–8 digit PIN.")
         return null
     }
 
     private fun rewrapAfterRecovery(gate: LedgerKeySession, current: LockUiState): String? {
         if (gate.needsWrapUpgrade()) {
             if (gate.finishLegacyMigration(current.pinConfirm, current.pin)) return null
-            return "Could not wrap the database key."
+            return text.get(R.string.lock_wrap_failed, "Could not wrap the database key.")
         }
         if (gate.rewrapPin(current.pinConfirm)) return null
-        return "Could not rewrap the database key."
+        return text.get(R.string.lock_rewrap_failed, "Could not rewrap the database key.")
     }
 
     private fun persistWrapUpgrade() {
@@ -479,8 +503,13 @@ class LockViewModel(
         val pin = pendingUpgradePin
         val gate = keys
         val current = _state.value
-        if (pin == null || gate == null) return "Unlock with your PIN to finish this upgrade."
-        if (!current.upgradeRecoveryConfirm) return "Confirm that you saved the new recovery code."
+        if (pin == null || gate == null) return text.get(R.string.lock_upgrade_pin, "Unlock with your PIN to finish this upgrade.")
+        if (!current.upgradeRecoveryConfirm) {
+            return text.get(
+                R.string.lock_confirm_new_recovery,
+                "Confirm that you saved the new recovery code.",
+            )
+        }
         return persistMigratedWraps(gate, pin, current.upgradeRecovery)
     }
 
@@ -492,13 +521,14 @@ class LockViewModel(
     }
 
     private fun persistMigratedWrapsTwoStep(gate: LedgerKeySession, pin: String, recovery: String): String? {
-        if (!gate.finishLegacyMigration(pin, recovery)) return "Could not wrap the database key."
+        if (!gate.finishLegacyMigration(pin, recovery)) return text.get(R.string.lock_wrap_failed, "Could not wrap the database key.")
         if (store.rotateRecovery(recovery)) return null
         gate.rollbackLastWrap()
-        return "Could not store the new recovery code."
+        return text.get(R.string.lock_store_recovery, "Could not store the new recovery code.")
     }
 
-    private fun wrapOrError(ok: Boolean): String? = if (ok) null else "Could not wrap the database key."
+    private fun wrapOrError(ok: Boolean): String? =
+        if (ok) null else text.get(R.string.lock_wrap_failed, "Could not wrap the database key.")
 
     private fun productionStores(): Pair<DatabaseKeyStore, AppLockStore>? {
         val dbKeys = keys as? DatabaseKeyStore
@@ -529,7 +559,7 @@ class LockViewModel(
                 pin = "",
                 error = null,
                 newRecoveryCode = code,
-                status = "Save this new recovery code. The previous code no longer works.",
+                status = text.get(R.string.lock_rotated, "Save this new recovery code. The previous code no longer works."),
             )
         }
     }
@@ -537,7 +567,7 @@ class LockViewModel(
     private fun persistRotatedRecovery(code: String): Boolean {
         productionStores()?.let { (dbKeys, lock) ->
             if (dbKeys.rewrapRecoveryWithLock(lock, code)) return true
-            _state.update { it.copy(error = "Could not rotate recovery code.") }
+            _state.update { it.copy(error = text.get(R.string.lock_rotate_failed, "Could not rotate recovery code.")) }
             return false
         }
         return persistRotatedRecoveryTwoStep(code)
@@ -545,12 +575,12 @@ class LockViewModel(
 
     private fun persistRotatedRecoveryTwoStep(code: String): Boolean {
         if (keys != null && !keys.rewrapRecovery(code)) {
-            _state.update { it.copy(error = "Could not rewrap the database key.") }
+            _state.update { it.copy(error = text.get(R.string.lock_rewrap_failed, "Could not rewrap the database key.")) }
             return false
         }
         if (store.rotateRecovery(code)) return true
         keys?.rollbackLastWrap()
-        _state.update { it.copy(error = "Could not rotate recovery code.") }
+        _state.update { it.copy(error = text.get(R.string.lock_rotate_failed, "Could not rotate recovery code.")) }
         return false
     }
 
@@ -566,7 +596,7 @@ class LockViewModel(
                     error = null,
                     biometric = false,
                     pendingBiometricSeal = false,
-                    status = "Biometric unlock disabled.",
+                    status = text.get(R.string.lock_bio_disabled, "Biometric unlock disabled."),
                 )
             }
             return
@@ -582,11 +612,11 @@ class LockViewModel(
     }
 
     private fun authenticatePin(pin: String): String? {
-        if (!AppLockCrypto.pinOk(pin)) return "Enter a 4–8 digit PIN."
+        if (!AppLockCrypto.pinOk(pin)) return text.get(R.string.lock_enter_pin, "Enter a 4–8 digit PIN.")
         lockoutError()?.let { return it }
         if (!store.verifyPin(pin)) {
             store.recordFailedUnlock(nowMs())
-            return failedSecretMessage("Incorrect PIN.")
+            return failedSecretMessage(text.get(R.string.lock_incorrect_pin, "Incorrect PIN."))
         }
         store.clearUnlockFailures()
         return null
@@ -604,7 +634,7 @@ class LockViewModel(
 
     private fun lockoutMessage(remainingMs: Long): String {
         val seconds = ceil(remainingMs / 1000.0).toInt().coerceAtLeast(1)
-        return "Too many attempts. Try again in $seconds second(s)."
+        return text.get(R.string.lock_too_many, "Too many attempts. Try again in %1\$d second(s).", seconds)
     }
 
     companion object {
@@ -618,6 +648,7 @@ class LockViewModel(
                     openLedger = container::openLedger,
                     evictLedger = container::closeLedger,
                     currentVault = { container.vaultSelection.id },
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
                 )
             }
         }

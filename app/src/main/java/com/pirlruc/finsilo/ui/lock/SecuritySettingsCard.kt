@@ -11,9 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 
 @Composable
 fun SecuritySettingsCard(
@@ -27,7 +29,7 @@ fun SecuritySettingsCard(
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("App lock", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "PIN, recovery, and optional biometrics each wrap the ledger key. " +
                     "Changing biometrics or the recovery code requires the current PIN.",
@@ -48,12 +50,12 @@ fun SecuritySettingsCard(
                     }
                 }
                 Button(onClick = onRotateRecovery, enabled = !state.working, modifier = Modifier.fillMaxWidth()) {
-                    Text("Generate a new recovery code")
+                    Text(stringResource(R.string.lock_rotate))
                 }
             }
             if (state.newRecoveryCode != null) {
                 RecoveryCodeRow(state.newRecoveryCode, enabled = !state.working)
-                TextButton(onClick = onDismissRecovery) { Text("I saved the new code") }
+                TextButton(onClick = onDismissRecovery) { Text(stringResource(R.string.lock_saved)) }
             }
             state.status?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -73,11 +75,13 @@ private fun ConfirmSensitivePin(state: LockUiState, onPin: (String) -> Unit, onC
     PinSecretField(
         value = state.pin,
         onValueChange = onPin,
-        label = "PIN",
+        label = stringResource(R.string.lock_pin),
         enabled = !state.working,
         imeAction = ImeAction.Done,
         onDone = onConfirm,
     )
-    Button(onClick = onConfirm, enabled = !state.working, modifier = Modifier.fillMaxWidth()) { Text("Confirm") }
-    TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text("Cancel") }
+    Button(onClick = onConfirm, enabled = !state.working, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.lock_confirm))
+    }
+    TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_cancel)) }
 }

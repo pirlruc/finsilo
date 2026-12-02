@@ -48,6 +48,9 @@ class FundamentalsTest {
         assertNull(AlphaVantageFundamentals.view("not-json", "{}", "{}", "{}", null, asOf).metrics.pe)
         assertEquals(ValuationNote.MISSING, AlphaVantageFundamentals.view("{", "{}", "{}", "{}", null, asOf).note)
         assertEquals(0, BigDecimal("16").compareTo(AlphaVantageFundamentals.growthPercent(BigDecimal("0.16"))))
+        assertEquals(0, BigDecimal("200").compareTo(AlphaVantageFundamentals.growthPercent(BigDecimal("2"))))
+        assertEquals(0, BigDecimal("2.01").compareTo(AlphaVantageFundamentals.growthPercent(BigDecimal("2.01"))))
+        assertEquals(0, BigDecimal("-50").compareTo(AlphaVantageFundamentals.growthPercent(BigDecimal("-0.5"))))
         assertEquals(0, BigDecimal("15").compareTo(AlphaVantageFundamentals.growthPercent(BigDecimal("15"))))
         assertNull(AlphaVantageFundamentals.growthPercent(null))
     }

@@ -34,7 +34,7 @@ internal fun applyBiometricResult(viewModel: LockViewModel, result: BiometricPro
     if (finishSeal(viewModel, result)) return
     if (finishUnwrap(viewModel, result)) return
     if (!BiometricSessionCipher.confirm(result)) {
-        viewModel.setError("Biometric unlock failed")
+        viewModel.setError(viewModel.userText(com.pirlruc.finsilo.R.string.bio_failed, "Biometric unlock failed"))
         return
     }
     viewModel.unlockWithBiometric()
@@ -77,7 +77,7 @@ private fun finishSeal(viewModel: LockViewModel, result: BiometricPrompt.Authent
         val blob = if (plain == null) null else BiometricKeyWrap.seal(result, plain)
         if (blob == null) {
             viewModel.cancelBiometricSeal()
-            viewModel.setError("Could not enable biometric unlock.")
+            viewModel.setError(viewModel.userText(com.pirlruc.finsilo.R.string.bio_enable_failed, "Could not enable biometric unlock."))
         } else {
             viewModel.finishBiometricSeal(blob)
         }

@@ -11,8 +11,8 @@ internal object CredentialKeys {
  * Keystore AES-256-GCM encrypted [SharedPreferences] for SQLCipher wraps, the app lock, and
  * widget NAV.
  *
- * Values are sealed with [AndroidPrefsKeystore.ALIAS]. There is no EncryptedSharedPreferences
- * install to migrate; this app has not shipped.
+ * Values are sealed with [AndroidPrefsKeystore.ALIAS]. Existing installs already use this
+ * file, so there is no EncryptedSharedPreferences migration.
  */
 internal object SecurePreferences {
     fun open(context: Context, fileName: String): SharedPreferences = open(context, fileName, AndroidKeystoreAesGcmAead())

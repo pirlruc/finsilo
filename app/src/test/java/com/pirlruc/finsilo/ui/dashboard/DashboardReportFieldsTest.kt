@@ -78,6 +78,21 @@ class DashboardReportFieldsTest {
         assertTrue(caption.contains("2026-08-06–2026-08-16"))
         assertTrue(caption.contains("external buy"))
         assertTrue(caption.contains("withdrawal"))
+        val localized =
+            twrCaption(
+                TwrReport(
+                    twrPercent = BigDecimal.ONE,
+                    subPeriods =
+                    listOf(
+                        TwrSubPeriod(asOf.minusDays(1), asOf, BigDecimal.ONE, TwrSplit.EXTERNAL_BUY),
+                    ),
+                ),
+                none = "none",
+                counted = "1 periodo",
+                externalBuy = "compra",
+                withdrawal = "saida",
+            )
+        assertEquals("1 periodo · 2026-08-15–2026-08-16 · compra", localized)
     }
 
     @Test

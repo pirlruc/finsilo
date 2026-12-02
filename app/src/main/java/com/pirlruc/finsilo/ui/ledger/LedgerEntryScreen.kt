@@ -105,11 +105,11 @@ internal fun LedgerEntryScreen(state: LedgerUiState, actions: LedgerFormActions)
             OutlinedTextField(
                 value = state.date,
                 onValueChange = actions.amounts.onDate,
-                label = { Text("Date (YYYY-MM-DD)") },
+                label = { Text(stringResource(R.string.ledger_date)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = { showDate = true }) { Text("Pick date") }
+            TextButton(onClick = { showDate = true }) { Text(stringResource(R.string.ledger_pick_date)) }
             if (showDate) {
                 val picker = rememberDatePickerState()
                 DatePickerDialog(
@@ -123,7 +123,7 @@ internal fun LedgerEntryScreen(state: LedgerUiState, actions: LedgerFormActions)
                                 }
                                 showDate = false
                             },
-                        ) { Text("OK") }
+                        ) { Text(stringResource(R.string.action_ok)) }
                     },
                 ) {
                     DatePicker(state = picker)
@@ -164,7 +164,7 @@ private fun LedgerSaveFooter(state: LedgerUiState, onSave: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LedgerTypeChips(selected: TransactionType, onType: (TransactionType) -> Unit) {
-    Text("Type", style = MaterialTheme.typography.labelLarge)
+    Text(stringResource(R.string.ledger_type), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TransactionType.entries.forEach { type ->
             FilterChip(
