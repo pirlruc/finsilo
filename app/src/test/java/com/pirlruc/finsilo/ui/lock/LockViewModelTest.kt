@@ -692,6 +692,12 @@ class LockViewModelTest {
         viewModel.lockForVaultSwitch()
         assertFalse(viewModel.state.value.unlocked)
         assertEquals("", viewModel.state.value.pin)
+        viewModel.showRecover(true)
+        viewModel.setRecoveryTyped("WRONGCODEWRONGCODE")
+        viewModel.setPinConfirm("1234")
+        viewModel.recoverAndResetPin()
+        assertEquals("Recovery code does not match.", viewModel.state.value.error)
+        assertFalse(viewModel.state.value.unlocked)
     }
 
     @Test
