@@ -12,7 +12,7 @@
 
 ## Current slice
 
-Product phases through wave 6 are implemented. The working tree is version **0.7.0** (versionCode **8**), [FS-046](issues.yml). The published tag is still **0.6.1** (versionCode **7**, [release 0.6.1](https://github.com/pirlruc/finsilo/releases/tag/0.6.1)). Version **0.6.0** (versionCode **6**) is [FS-045](issues.yml). Do not move the **0.2.0**, **0.3.0**, **0.4.0**, **0.5.0**, **0.6.0**, or **0.6.1** tags. Tag 0.6.0 has no APK. `:domain` stays at the org 95/95 Kover floor. `:app` stays on the FS-041 floors (87 line / 75 branch). Untracked limits: [docs/limitations.md](limitations.md).
+Product phases through wave 7 are implemented. The published tag is **0.7.0** (versionCode **8**, [release 0.7.0](https://github.com/pirlruc/finsilo/releases/tag/0.7.0)), [FS-046](issues.yml). Version **0.6.1** (versionCode **7**) is [release 0.6.1](https://github.com/pirlruc/finsilo/releases/tag/0.6.1). Version **0.6.0** (versionCode **6**) is [FS-045](issues.yml). Do not move the **0.2.0**, **0.3.0**, **0.4.0**, **0.5.0**, **0.6.0**, **0.6.1**, or **0.7.0** tags. Tag 0.6.0 has no APK. `:domain` stays at the org 95/95 Kover floor. `:app` stays on the FS-041 floors (87 line / 75 branch). Untracked limits: [docs/limitations.md](limitations.md).
 
 | Module | Path | Notes |
 | --- | --- | --- |
@@ -177,4 +177,4 @@ Wave 6 ([FS-045](issues.yml)): BigDecimal fundamentals (P/E, PEG, FCF yield, ROE
 
 `dco.yml` calls `common-dco.yml` and then a local job named `DCO`, because the ruleset requires the check `DCO` and the reusable job is reported as `signoff / dco`. androiddevops 1.12.0 reusable workflows set concurrency to `{caller workflow name}-{ref}`, so Gradle, CodeQL, and MobSF each have their own workflow file. `android-apk-sbom.yml` and `android-release-apk.yml` at 1.12.0 exit because `run-osv-sbom.sh` requires `COMMONDEVOPS_SCRIPTS` and that tag never sets it. Tag 1.12.1 checks the helper out. Callers pin `ba380335ef20e4e8546e1b3112157c1c47cc09b9` (androiddevops 1.12.2). The pull-request SBOM check stays `sbom / sbom` via `.github/workflows/sbom-reusable.yml`, which runs the repo syft, OSV, grype, and license scripts. The 0.6.0 tag workflow assembled the signed APK and stopped before upload, so release 0.6.0 has no APK and no attestation. Do not move that tag. Do not edit the ruleset.
 
-*Last updated: 2026-12-02 — working version is 0.7.0 (versionCode 8). Published tag remains [0.6.1](https://github.com/pirlruc/finsilo/releases/tag/0.6.1). Do not move tags 0.2.0 through 0.6.1. Tag 0.6.0 has no APK. Google Drive and billing stay deferred.*
+*Last updated: 2026-12-02 — published tag is [0.7.0](https://github.com/pirlruc/finsilo/releases/tag/0.7.0) (versionCode 8). Do not move tags 0.2.0 through 0.7.0. Tag 0.6.0 has no APK. Google Drive and billing stay deferred.*
