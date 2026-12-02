@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.data.security.AppLockRepository
 import com.pirlruc.finsilo.data.sync.WebDavBackupUpload
@@ -43,6 +44,7 @@ class PortfolioToolsViewModel(
     private val uploadBackup: (suspend (ByteArray) -> String?)? = null,
     private val overwriteBackup: (suspend (ByteArray) -> String?)? = null,
     private val downloadBackup: (suspend () -> ByteArray?)? = null,
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(PortfolioToolsUiState())
     val state: StateFlow<PortfolioToolsUiState> = _state.asStateFlow()
@@ -55,18 +57,23 @@ class PortfolioToolsViewModel(
             _state.update { it.copy(busy = true, webDavConflict = false, error = null) }
             val remote = overwriteBackup?.invoke(bytes)
             pendingConflict = null
-            _state.update { it.copy(busy = false, status = remote ?: "Local backup kept on WebDAV.", error = remote) }
+            _state.update {
+                it.copy(busy = false, status = remote ?: text.get(R.string.vm_webdav_kept, "Local backup kept on WebDAV."), error = remote)
+            }
         }
     }
 
     fun downloadRemoteBackup() {
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, webDavConflict = false, error = null) }
+            _state.update { it.copy(busy = true, error = null) }
             val bytes = downloadBackup?.invoke()
-            pendingConflict = null
             if (bytes == null) {
-                _state.update { it.copy(busy = false, error = "WebDAV download failed.") }
+                _state.update {
+                    it.copy(busy = false, webDavConflict = true, error = text.get(R.string.vm_webdav_download, "WebDAV download failed."))
+                }
             } else {
+                pendingConflict = null
+                _state.update { it.copy(busy = false, webDavConflict = false) }
                 restoreBackup(bytes)
             }
         }
@@ -90,7 +97,12 @@ class PortfolioToolsViewModel(
             _state.update { it.copy(busy = true, error = null, status = null, pendingExport = null, pendingExportName = null) }
             val accepted = withContext(cryptoDispatcher) { lock.verifyRecovery(recovery) }
             if (!accepted) {
-                _state.update { it.copy(busy = false, error = "Enter the current recovery code to encrypt the backup.") }
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        error = text.get(R.string.vm_recovery_encrypt, "Enter the current recovery code to encrypt the backup."),
+                    )
+                }
                 return@launch
             }
             runCatching {
@@ -101,14 +113,14 @@ class PortfolioToolsViewModel(
                 }
             }.onSuccess { bytes ->
                 val remote = uploadBackup?.invoke(bytes)
-                if (remote != null && remote.contains("newer backup")) {
+                if (remote == WebDavBackupUpload.CONFLICT) {
                     pendingConflict = bytes
                     _state.update { it.copy(busy = false, webDavConflict = true, pendingExport = null, status = null) }
                 } else {
                     _state.update { it.copy(busy = false, pendingExport = bytes, pendingExportName = fileName, status = remote) }
                 }
             }.onFailure { error ->
-                _state.update { it.copy(busy = false, error = error.message ?: "Export failed") }
+                _state.update { it.copy(busy = false, error = error.message ?: text.get(R.string.vm_export_failed, "Export failed")) }
             }
         }
     }
@@ -128,7 +140,7 @@ class PortfolioToolsViewModel(
         viewModelScope.launch {
             val recovery = _state.value.recovery
             if (recovery.isBlank()) {
-                _state.update { it.copy(error = "Enter the backup recovery code to decrypt.") }
+                _state.update { it.copy(error = text.get(R.string.vm_recovery_decrypt, "Enter the backup recovery code to decrypt.")) }
                 return@launch
             }
             pendingRestore = null
@@ -148,7 +160,7 @@ class PortfolioToolsViewModel(
     fun confirmRestore() {
         val pending = pendingRestore
         if (pending == null) {
-            _state.update { it.copy(confirmRestore = false, error = "Choose a backup file first.") }
+            _state.update { it.copy(confirmRestore = false, error = text.get(R.string.vm_choose_backup, "Choose a backup file first.")) }
             return
         }
         viewModelScope.launch {
@@ -157,11 +169,15 @@ class PortfolioToolsViewModel(
                 .onSuccess {
                     pendingRestore = null
                     _state.update {
-                        it.copy(busy = false, confirmRestore = false, status = "Ledger, watchlist, templates, and alerts restored.")
+                        it.copy(
+                            busy = false,
+                            confirmRestore = false,
+                            status = text.get(R.string.vm_restored, "Ledger, watchlist, templates, and alerts restored."),
+                        )
                     }
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(busy = false, error = error.message ?: "Restore failed") }
+                    _state.update { it.copy(busy = false, error = error.message ?: text.get(R.string.vm_restore_failed, "Restore failed")) }
                 }
         }
     }
@@ -175,7 +191,7 @@ class PortfolioToolsViewModel(
         viewModelScope.launch {
             val year = _state.value.year.toIntOrNull()
             if (year == null) {
-                _state.update { it.copy(error = "Enter a calendar year.") }
+                _state.update { it.copy(error = text.get(R.string.vm_year, "Enter a calendar year.")) }
                 return@launch
             }
             _state.update { it.copy(busy = true, error = null, status = null) }
@@ -184,13 +200,21 @@ class PortfolioToolsViewModel(
                 if (csv) {
                     RealizedGainsCsv.write(report).toByteArray(Charsets.UTF_8)
                 } else {
-                    RealizedGainsPdf.write(report)
+                    RealizedGainsPdf.write(
+                        report,
+                        text.get(R.string.pdf_mais, "Mais-valias FIFO %1\$s", report.year),
+                    )
                 }
             }.onSuccess { bytes ->
                 write(bytes)
-                _state.update { it.copy(busy = false, status = if (csv) "CSV written." else "PDF written.") }
+                _state.update {
+                    it.copy(
+                        busy = false,
+                        status = if (csv) text.get(R.string.vm_csv, "CSV written.") else text.get(R.string.vm_pdf, "PDF written."),
+                    )
+                }
             }.onFailure { error ->
-                _state.update { it.copy(busy = false, error = error.message ?: "Export failed") }
+                _state.update { it.copy(busy = false, error = error.message ?: text.get(R.string.vm_export_failed, "Export failed")) }
             }
         }
     }
@@ -204,6 +228,7 @@ class PortfolioToolsViewModel(
                     uploadBackup = { bytes -> WebDavBackupUpload(container.keys).upload(bytes) },
                     overwriteBackup = { bytes -> WebDavBackupUpload(container.keys).upload(bytes, overwrite = true) },
                     downloadBackup = { WebDavBackupUpload(container.keys).download() },
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
                 )
             }
         }

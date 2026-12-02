@@ -12,7 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.Asset
 import com.pirlruc.finsilo.domain.model.HoldingValuation
 import com.pirlruc.finsilo.domain.model.PriceAlertThreshold
@@ -35,13 +37,13 @@ internal fun HoldingAlertDialog(
     var levels by remember { mutableStateOf(RatingAlertPref.effective(ratingPref, RatingAlertScope.HOLDING)) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${holding.asset.symbol} alerts") },
+        title = { Text(stringResource(R.string.hold_alerts, holding.asset.symbol)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
-                Text("Evaluated on stored closes after sync. No extra Yahoo feed.", style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(eur, { eur = it }, label = { Text("EUR level") }, singleLine = true)
-                OutlinedTextField(percent, { percent = it }, label = { Text("Day move %") }, singleLine = true)
+                Text(stringResource(R.string.hold_evaluated), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(eur, { eur = it }, label = { Text(stringResource(R.string.hold_eur)) }, singleLine = true)
+                OutlinedTextField(percent, { percent = it }, label = { Text(stringResource(R.string.hold_day)) }, singleLine = true)
                 RatingLevelColumn(levels) { rating, checked ->
                     levels = if (checked) levels + rating else levels - rating
                 }
@@ -59,9 +61,9 @@ internal fun HoldingAlertDialog(
                     )
                     onSaveRating(RatingAlertPref(holding.asset.id, RatingAlertScope.HOLDING, levels))
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.ledger_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -72,7 +74,7 @@ internal fun InstrumentEditDialog(asset: Asset, onDismiss: () -> Unit, onSave: (
     var isin by remember { mutableStateOf(asset.isin.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit ${asset.symbol}") },
+        title = { Text(stringResource(R.string.hold_edit, asset.symbol)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
@@ -80,9 +82,9 @@ internal fun InstrumentEditDialog(asset: Asset, onDismiss: () -> Unit, onSave: (
                     "Changing the quote symbol drops stored daily bars for this holding and refetches on the next sync.",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(quote, { quote = it }, label = { Text("Quote symbol") }, singleLine = true)
-                OutlinedTextField(isin, { isin = it }, label = { Text("ISIN") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.hold_name)) }, singleLine = true)
+                OutlinedTextField(quote, { quote = it }, label = { Text(stringResource(R.string.hold_quote)) }, singleLine = true)
+                OutlinedTextField(isin, { isin = it }, label = { Text(stringResource(R.string.hold_isin)) }, singleLine = true)
             }
         },
         confirmButton = {
@@ -96,8 +98,8 @@ internal fun InstrumentEditDialog(asset: Asset, onDismiss: () -> Unit, onSave: (
                         ),
                     )
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.ledger_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }

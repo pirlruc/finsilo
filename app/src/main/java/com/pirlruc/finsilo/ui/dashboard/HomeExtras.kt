@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.Asset
 import com.pirlruc.finsilo.domain.model.HoldingValuation
 import com.pirlruc.finsilo.domain.model.PortfolioSnapshot
@@ -52,13 +54,13 @@ internal fun HoldingsBrowser(
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("Search holdings") },
+            label = { Text(stringResource(R.string.home_search)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !bySymbol, onClick = { bySymbol = false }, label = { Text("Value") })
-            FilterChip(selected = bySymbol, onClick = { bySymbol = true }, label = { Text("Symbol") })
+            FilterChip(selected = !bySymbol, onClick = { bySymbol = false }, label = { Text(stringResource(R.string.home_value)) })
+            FilterChip(selected = bySymbol, onClick = { bySymbol = true }, label = { Text(stringResource(R.string.home_symbol)) })
         }
         HoldingsCard(
             sorted,
@@ -81,7 +83,7 @@ internal fun HoldingsBrowser(
             HoldingDetail(detail, transactions.filter { it.assetId == detail.asset.id })
         }
         if (assets.isEmpty()) {
-            Text("Instruments load with the ledger.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.home_instruments), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -93,14 +95,21 @@ private fun HoldingDetail(holding: HoldingValuation, rows: List<Transaction>) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
             Text(holding.asset.name, style = MaterialTheme.typography.titleMedium)
-            val price = holding.priceNative?.toPlainString() ?: "no close"
-            Text("Latest price $price ${holding.quoteCurrency ?: ""}")
+            val price = holding.priceNative?.toPlainString() ?: stringResource(R.string.home_no_close)
+            Text(stringResource(R.string.home_latest, price, holding.quoteCurrency?.name.orEmpty()))
             ValuationSlot(holding.asset, holding.priceNative)
-            Text("FIFO lots")
+            Text(stringResource(R.string.home_fifo))
             lots.forEach { lot ->
-                Text("${lot.acquiredDate}  ${lot.quantity.toPlainString()}  ${formatEur(lot.remainingCostEur)}")
+                Text(
+                    stringResource(
+                        R.string.home_lot_line,
+                        lot.acquiredDate,
+                        lot.quantity.toPlainString(),
+                        formatEur(lot.remainingCostEur),
+                    ),
+                )
             }
-            Text("Dividends ${dividends.size}")
+            Text(stringResource(R.string.home_dividends, dividends.size))
         }
     }
 }
@@ -109,13 +118,13 @@ private fun HoldingDetail(holding: HoldingValuation, rows: List<Transaction>) {
 internal fun RebalanceCard(slices: List<com.pirlruc.finsilo.domain.model.AllocationSlice>, total: BigDecimal) {
     Card(Modifier.fillMaxWidth()) {
         Column {
-            Text("Rebalance", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.home_rebalance), style = MaterialTheme.typography.titleMedium)
             slices.forEach { slice ->
                 val target = slice.targetPercent
                 if (target != null) {
                     val gap = target.subtract(slice.weightPercent)
                     val eur = total.multiply(gap).divide(BigDecimal("100"), 2, java.math.RoundingMode.HALF_UP)
-                    Text("${slice.assetType} ${formatSignedEur(eur)}")
+                    Text(stringResource(R.string.home_rebalance_line, slice.assetType, formatSignedEur(eur)))
                 }
             }
         }
@@ -132,9 +141,9 @@ internal fun MaisValiasPreview(transactions: List<Transaction>, assets: List<Ass
     }
     Card(Modifier.fillMaxWidth()) {
         Column {
-            Text("Mais-valias $year", style = MaterialTheme.typography.titleMedium)
-            Text("${report.lines.size} lots · ${formatEur(report.totalGainEur)}")
-            Text("The tax file export stays in Settings.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.home_mais, year), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.home_mais_lots, report.lines.size, formatEur(report.totalGainEur)))
+            Text(stringResource(R.string.home_mais_hint), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -50,7 +50,7 @@ internal fun DashboardTopBar(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp),
                 )
-                Text("FinSilo")
+                Text(stringResource(R.string.chrome_logo))
             }
         },
         actions = {

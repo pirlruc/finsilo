@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import com.pirlruc.finsilo.AppContainer
 import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.FundamentalLoader
-import com.pirlruc.finsilo.data.remote.HttpGetClient
 import com.pirlruc.finsilo.data.remote.OpenBbFundamentalsClient
 import com.pirlruc.finsilo.domain.fundamentals.FundamentalView
 import com.pirlruc.finsilo.domain.fundamentals.ValuationNote
@@ -29,7 +28,7 @@ class ValuationAccess(private val container: AppContainer) {
     suspend fun load(asset: Asset, price: BigDecimal?): FundamentalView = FundamentalLoader(
         container.repository.fundamentalCache(),
         container.marketFeed,
-        OpenBbFundamentalsClient(HttpGetClient(), container.keys),
+        OpenBbFundamentalsClient(container.http, container.keys),
     ).load(asset, price)
 }
 
@@ -39,10 +38,24 @@ val LocalValuation = staticCompositionLocalOf<ValuationAccess?> { null }
 internal fun ValuationSlot(asset: Asset, price: BigDecimal?) {
     val access = LocalValuation.current
     var view by remember(asset.id) { mutableStateOf<FundamentalView?>(null) }
+    var failed by remember(asset.id) { mutableStateOf(false) }
     LaunchedEffect(asset.id, price, access) {
-        view = access?.load(asset, price)
+        failed = false
+        view = null
+        if (access == null) return@LaunchedEffect
+        view = try {
+            access.load(asset, price)
+        } catch (_: Exception) {
+            failed = true
+            null
+        }
     }
-    view?.let { ValuationCard(it) }
+    val shown = view
+    when {
+        shown != null -> ValuationCard(shown)
+        failed -> Text(stringResource(R.string.valuation_error), color = MaterialTheme.colorScheme.error)
+        access != null -> Text(stringResource(R.string.valuation_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable

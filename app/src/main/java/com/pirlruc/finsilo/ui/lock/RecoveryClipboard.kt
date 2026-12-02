@@ -22,9 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import com.pirlruc.finsilo.R
 
 internal const val RECOVERY_CLIPBOARD_MS: Long = 60_000L
 
@@ -50,7 +52,7 @@ internal fun RecoveryCodeRow(code: String, enabled: Boolean) {
             color = MaterialTheme.colorScheme.secondary,
         )
         IconButton(onClick = { copy(code) }, enabled = enabled && code.isNotBlank()) {
-            Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy recovery code")
+            Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.clip_label))
         }
     }
 }
@@ -62,14 +64,14 @@ private fun copyRecoveryAction(context: Context): (String) -> Unit {
     return copy@{ code ->
         if (code.isBlank()) return@copy
         val clipboard = app.getSystemService<ClipboardManager>() ?: return@copy
-        clipboard.setPrimaryClip(sensitiveClip(code))
+        clipboard.setPrimaryClip(sensitiveClip(app, code))
         clipboardClearHandler.removeCallbacksAndMessages(null)
         clipboardClearHandler.postDelayed({ clearClip(clipboard) }, RECOVERY_CLIPBOARD_MS)
     }
 }
 
-private fun sensitiveClip(code: String): ClipData {
-    val clip = ClipData.newPlainText("FinSilo recovery", code)
+private fun sensitiveClip(context: Context, code: String): ClipData {
+    val clip = ClipData.newPlainText(context.getString(R.string.clip_label), code)
     if (Build.VERSION.SDK_INT >= 33) {
         clip.description.extras =
             PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }

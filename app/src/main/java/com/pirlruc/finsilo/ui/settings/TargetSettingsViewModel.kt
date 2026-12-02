@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.domain.model.AssetType
 import com.pirlruc.finsilo.domain.usecase.SaveTargetAllocationUseCase
@@ -30,6 +31,7 @@ data class TargetSettingsUiState(
 class TargetSettingsViewModel(
     private val repository: RoomPortfolioRepository,
     private val saveTargets: SaveTargetAllocationUseCase = SaveTargetAllocationUseCase(),
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(TargetSettingsUiState())
     val state: StateFlow<TargetSettingsUiState> = _state.asStateFlow()
@@ -62,11 +64,17 @@ class TargetSettingsViewModel(
                 is TargetAllocationResult.Accepted -> {
                     runCatching { repository.replaceTargets(result.targets) }
                         .onSuccess {
-                            _state.update { it.copy(saving = false, status = "Targets saved") }
+                            _state.update { it.copy(saving = false, status = text.get(R.string.target_saved, "Targets saved")) }
                             onSaved()
                         }
                         .onFailure { error ->
-                            _state.update { it.copy(saving = false, error = error.message ?: "Could not save") }
+                            _state.update {
+                                it.copy(
+                                    saving = false,
+                                    error =
+                                    error.message ?: text.get(R.string.target_save_failed, "Could not save"),
+                                )
+                            }
                         }
                 }
             }
@@ -83,7 +91,10 @@ class TargetSettingsViewModel(
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                TargetSettingsViewModel(container.repository)
+                TargetSettingsViewModel(
+                    container.repository,
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
+                )
             }
         }
     }

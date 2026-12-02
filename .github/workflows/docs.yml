@@ -16,10 +16,10 @@ jobs:
   docs:
     permissions:
       contents: read
-    uses: pirlruc/commondevops/.github/workflows/common-doc-verify.yml@9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+    uses: pirlruc/commondevops/.github/workflows/common-doc-verify.yml@ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
     with:
       blocking: true
-      scripts_ref: 9350e95cbb130219be113d8737469cd7c39f155c # v6.11.0
+      scripts_ref: ff65e7efbb7eea67bd659f886db0adb399f3a3f5 # v6.12.0
       shell_scripts: "scripts/*.sh"
       yaml_globs: ".github/workflows/*.yml docs/*.yml"
       run_markdownlint: true

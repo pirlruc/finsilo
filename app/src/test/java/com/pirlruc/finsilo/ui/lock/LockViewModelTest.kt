@@ -1,6 +1,7 @@
 package com.pirlruc.finsilo.ui.lock
 
 import androidx.biometric.BiometricPrompt
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.security.AppLockRepository
 import com.pirlruc.finsilo.data.security.LedgerKeySession
 import com.pirlruc.finsilo.domain.lock.AppLockCrypto
@@ -671,6 +672,12 @@ class LockViewModelTest {
         assertTrue(viewModel.state.value.unlocked)
         applyBiometricResult(viewModel, authResult(null))
         assertEquals("Biometric unlock failed", viewModel.state.value.error)
+    }
+
+    @Test
+    fun userTextKeepsTheEnglishFallbackWithoutResources() {
+        val viewModel = LockViewModel(FakeAppLock(), dispatcher, { 1L })
+        assertEquals("Could not store the lock.", viewModel.userText(R.string.lock_store_failed, "Could not store the lock."))
     }
 
     private fun aesKey(): Key = KeyGenerator.getInstance("AES").apply { init(128) }.generateKey()

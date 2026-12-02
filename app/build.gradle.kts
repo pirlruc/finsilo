@@ -20,8 +20,8 @@ android {
         applicationId = "com.pirlruc.finsilo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.6.1"
+        versionCode = 8
+        versionName = "0.7.0"
         val premiumRaw = project.providers.gradleProperty("premiumUnlocked").orNull
         val premiumUnlocked = !premiumRaw.equals("false", ignoreCase = true)
         buildConfigField("boolean", "PREMIUM_UNLOCKED", premiumUnlocked.toString())
@@ -88,8 +88,8 @@ android {
         }
     }
 
-    sourceSets.named("test") {
-        assets.directories.add("$projectDir/schemas")
+    sourceSets.named("debug") {
+        assets.directories.add(layout.projectDirectory.dir("schemas").asFile.path)
     }
 }
 

@@ -3053,5 +3053,49 @@ milestones:
               - The first WebDAV PUT sends If-None-Match star when no ETag is stored
               - APP-ENT-001 is recorded and KT-TEST-002 floors stay 87 and 75
 
+      - id: FS-046
+        status: done
+        title: Wave 7 locale, budget, and Gradle 9.9.1
+        overview:
+          problem: >-
+            Compose still embedded English, a blank OpenBB field deleted the
+            stored token, the Alpha Vantage budget reset with the process, and
+            Gradle 9.9.1 failed the warning-as-error build.
+          goal: >-
+            Ship 0.7.0 with the five locales behind a Text-literal check, a
+            persisted call budget, a typed WebDAV conflict, and the Gradle
+            9.9.1 catalog.
+        decision: >-
+          In the context of the offline portfolio app, facing English literals
+          and a Gradle 9.9.1 deprecation that plugin bytecode still emits, we
+          decided to move user-visible strings into the five locale files and
+          to nop Configuration.setVisible inside DefaultConfiguration, to
+          achieve a warning-as-error build on Gradle 9.9.1, accepting a
+          gitignored Java agent that the wrapper installs before the daemon
+          starts.
+        acceptance_criteria:
+          - A blank OpenBB token field keeps the stored token
+          - The Alpha Vantage daily count is stored per vault
+          - WebDAV conflict is a typed result
+          - scripts/check-hardcoded-ui.py fails on a Compose Text literal
+          - versionName is 0.7.0 and versionCode is 8
+        guardrail_refs:
+          - ANDROID-TEST-002
+          - APP-I18N-001
+        tasks:
+          - id: FS-046-T1
+            status: done
+            title: Locale strings, call budget, and the Gradle 9.9.1 agent
+            instructions:
+              files:
+                - app/src/main/res
+                - app/src/main/java/com/pirlruc/finsilo/ui
+                - gradle/kover-visibility
+                - gradle/libs.versions.toml
+            verification:
+              - python3 scripts/check-hardcoded-ui.py
+              - ./gradlew :domain:test :app:testDebugUnitTest
+              - SchemaMigrationTest covers schema 2 through 11
+
 
 

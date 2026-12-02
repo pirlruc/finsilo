@@ -13,7 +13,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.ClearSelection
 
 @Composable
@@ -27,42 +29,50 @@ internal fun ClearSelectionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Clear on this device?") },
+        title = { Text(stringResource(R.string.clear_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
                 Text(
-                    "Choose what to wipe. This cannot be undone. Encrypted backups are not deleted.",
+                    stringResource(R.string.clear_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ClearChoice(
                     checked = flags.ledger,
                     onChecked = onLedger,
-                    title = "Ledger",
-                    caption = "Holdings, transactions, quotes, FX, targets, NAV, and price alerts",
+                    title = stringResource(R.string.clear_ledger),
+                    caption = stringResource(R.string.clear_ledger_cap),
                 )
                 ClearChoice(
                     checked = flags.watchlist,
                     onChecked = onWatchlist,
-                    title = "Watchlist",
-                    caption = "Followed symbols and their stored quotes",
+                    title = stringResource(R.string.chrome_watchlist),
+                    caption = stringResource(R.string.clear_watch_cap),
                 )
                 ClearChoice(
                     checked = flags.templates,
                     onChecked = onTemplates,
-                    title = "Templates",
-                    caption = "Saved ledger pre-fills; they never post by themselves",
+                    title = stringResource(R.string.clear_templates),
+                    caption = stringResource(R.string.clear_templates_cap),
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = flags.any) {
-                Text(if (flags.ledger && flags.watchlist && flags.templates) "Clear all" else "Clear selected")
+                Text(
+                    stringResource(
+                        if (flags.ledger && flags.watchlist && flags.templates) {
+                            R.string.clear_all
+                        } else {
+                            R.string.clear_selected
+                        },
+                    ),
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) { Text("Cancel") }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

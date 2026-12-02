@@ -12,6 +12,18 @@ plugins {
     alias(libs.plugins.cyclonedx)
 }
 
+tasks.named<Wrapper>("wrapper") {
+    doLast {
+        val status =
+            ProcessBuilder("sh", "gradle/kover-visibility/install.sh")
+                .directory(rootDir)
+                .inheritIO()
+                .start()
+                .waitFor()
+        if (status != 0) error("kover visibility install failed: $status")
+    }
+}
+
 allprojects {
     tasks.named<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
         includeConfigs = listOf("runtimeClasspath", "debugRuntimeClasspath", "releaseRuntimeClasspath")

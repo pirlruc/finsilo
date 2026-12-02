@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import java.time.LocalDate
 
 @Composable
@@ -26,7 +28,7 @@ internal fun TaxExportCard(
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Plus-valias report", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "Calendar-year FIFO in stored EUR. CSV and PDF share the same figures. Redemptions are labeled Resgate. This is not a full IRS pack.",
                 style = MaterialTheme.typography.bodySmall,
@@ -35,7 +37,7 @@ internal fun TaxExportCard(
             OutlinedTextField(
                 state.year,
                 actions.onYear,
-                label = { Text("Year") },
+                label = { Text(stringResource(R.string.export_year)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -43,12 +45,12 @@ internal fun TaxExportCard(
                 onClick = { saveAs("mais-valias-${state.year}.csv", actions.onExportCsv) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Export CSV") }
+            ) { Text(stringResource(R.string.export_csv)) }
             Button(
                 onClick = { saveAs("mais-valias-${state.year}.pdf", actions.onExportPdf) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Export PDF") }
+            ) { Text(stringResource(R.string.export_pdf)) }
         }
     }
 }
@@ -57,7 +59,7 @@ internal fun TaxExportCard(
 internal fun BackupExportCard(state: PortfolioToolsUiState, actions: PortfolioToolsActions, onPickRestore: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Encrypted backup", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.backup_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "Not plaintext SQLite. Export wraps the file with this install’s recovery code. " +
                     "After unlock on a new phone, type the code from the backup — it can differ " +
@@ -69,7 +71,7 @@ internal fun BackupExportCard(state: PortfolioToolsUiState, actions: PortfolioTo
             OutlinedTextField(
                 state.recovery,
                 actions.onRecovery,
-                label = { Text("Backup recovery code") },
+                label = { Text(stringResource(R.string.backup_code)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -83,7 +85,7 @@ internal fun BackupExportCard(state: PortfolioToolsUiState, actions: PortfolioTo
                 onClick = onPickRestore,
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Restore backup") }
+            ) { Text(stringResource(R.string.backup_restore)) }
         }
     }
 }
@@ -103,14 +105,14 @@ internal fun ToolMessages(status: String?, error: String?) {
 private fun RestoreConfirmDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Replace live data?") },
+        title = { Text(stringResource(R.string.backup_replace)) },
         text = {
             com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
             Text(
                 "Restore overwrites the ledger, watchlist, templates, and alerts on this device. Encrypted backups on disk are not deleted.",
             )
         },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Restore") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.action_restore)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

@@ -10,8 +10,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.MarketSignal
 import com.pirlruc.finsilo.domain.model.RelativeToAverage
 import com.pirlruc.finsilo.domain.model.TechnicalCross
@@ -20,7 +22,7 @@ import com.pirlruc.finsilo.domain.model.TechnicalCross
 internal fun SignalsCard(signals: List<MarketSignal>) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Ratings and moving averages", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.signals_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "Latest on-device close versus SMA 50/200. Crosses use consecutive daily SMA observations (Phase 5 rule), shown here instead of only as a notification.",
                 style = MaterialTheme.typography.bodySmall,

@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.patrykandpatrick.vico.compose.common.Fill
@@ -30,6 +31,7 @@ import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.PieValueFormatter
 import com.patrykandpatrick.vico.compose.pie.data.pieModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.AllocationSlice
 import com.pirlruc.finsilo.ui.formatEur
 import com.pirlruc.finsilo.ui.formatPercent
@@ -41,7 +43,7 @@ import java.math.BigDecimal
 internal fun AllocationCard(slices: List<AllocationSlice>, total: BigDecimal) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("Allocation", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.alloc_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             val driftBand = AllocationSlice.DRIFT_BAND_PERCENT.toPlainString()
             Text(
                 "${formatEur(total)} · current EUR weight by asset class versus target. Drift beyond ±$driftBand% is highlighted.",
@@ -49,7 +51,7 @@ internal fun AllocationCard(slices: List<AllocationSlice>, total: BigDecimal) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (slices.isEmpty()) {
-                Text("Nothing to allocate.", modifier = Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.alloc_empty), modifier = Modifier.padding(top = 12.dp))
             } else {
                 AllocationBody(slices)
             }

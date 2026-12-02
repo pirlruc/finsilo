@@ -18,8 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.security.DatabaseKeyStore
 
 /** Settings toggle for read-only Trading 212 sync. The secret is not shown again. */
@@ -32,7 +34,7 @@ internal fun Trading212SettingsCard(keys: DatabaseKeyStore) {
     val stored = keys.trading212Key() != null && keys.trading212Secret() != null
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Trading 212", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.t212_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 "Read-only HTTP Basic sync of history. No orders. Leave a field blank to keep the stored value.",
                 style = MaterialTheme.typography.bodySmall,
@@ -48,14 +50,14 @@ internal fun Trading212SettingsCard(keys: DatabaseKeyStore) {
             OutlinedTextField(apiKey, {
                 apiKey = it
             }, label = {
-                Text("API key")
+                Text(stringResource(R.string.t212_key))
             }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
             OutlinedTextField(secret, {
                 secret = it
             }, label = {
-                Text("API secret")
+                Text(stringResource(R.string.t212_secret))
             }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-            Button(onClick = { message = save(keys, enabled, apiKey, secret) }) { Text("Save Trading 212") }
+            Button(onClick = { message = save(keys, enabled, apiKey, secret) }) { Text(stringResource(R.string.t212_save)) }
             keys.trading212Status()?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

@@ -17,14 +17,17 @@ object MarketHttpsPolicy {
             "stooq.pl",
         )
 
-    private val extraHosts = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    @Volatile
+    private var openBbHost: String? = null
 
-    /** Runtime allow-list for a user-supplied https host, such as an OpenBB server. */
+    /** Replace the one allowed OpenBB host. A blank host clears it. */
     fun allowHost(host: String) {
         val normalized = host.trim().lowercase()
-        if (normalized.isNotEmpty() && !normalized.contains('/') && !normalized.contains('@')) {
-            extraHosts.add(normalized)
-        }
+        openBbHost = if (normalized.isNotEmpty() && !normalized.contains('/') && !normalized.contains('@')) normalized else null
+    }
+
+    fun clearOpenBbHost() {
+        openBbHost = null
     }
 
     private val safeToken = Regex("^[A-Za-z0-9._-]+$")
@@ -36,7 +39,7 @@ object MarketHttpsPolicy {
             reject("FinSilo allows HTTPS only")
         }
         val host = url.host
-        if (host !in allowedHosts && host.lowercase() !in extraHosts) {
+        if (host !in allowedHosts && host.lowercase() != openBbHost) {
             reject("Host not allowed: $host")
         }
         if (url.port != 443) {

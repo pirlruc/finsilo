@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.entitlement.Entitlements
 import com.pirlruc.finsilo.domain.entitlement.PremiumFeature
 import com.pirlruc.finsilo.domain.model.AllocationSlice
@@ -54,14 +56,16 @@ internal fun RebalanceSimulatorCard(slices: List<AllocationSlice>, holdings: Lis
     val trades = RebalanceSimulator.trades(book.first, book.second, buyOnly, BigDecimal.ZERO)
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Rebalance simulator", style = MaterialTheme.typography.titleMedium)
-            Text("Exact EUR trades to the target weights. Not financial advice.", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.premium_rebalance), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.premium_rebalance_hint), style = MaterialTheme.typography.bodySmall)
             Switch(checked = buyOnly, onCheckedChange = { buyOnly = it })
             Text(if (buyOnly) "Buy only" else "Buys and sells", style = MaterialTheme.typography.bodySmall)
             if (trades.isEmpty()) {
-                Text("No target weights to trade.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.premium_no_targets), style = MaterialTheme.typography.bodySmall)
             }
-            trades.forEach { trade -> Text("${trade.id} ${formatSignedEur(trade.amountEur)}") }
+            trades.forEach { trade ->
+                Text(stringResource(R.string.home_rebalance_line, trade.id, formatSignedEur(trade.amountEur)))
+            }
         }
     }
 }
@@ -87,24 +91,36 @@ internal fun FireDripCard(
     val income = drip.fold(BigDecimal.ZERO) { acc, item -> acc.add(item.forwardIncomeEur) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("FIRE and DRIP", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.premium_fire), style = MaterialTheme.typography.titleMedium)
             Text(FirePlanner.NOTE, style = MaterialTheme.typography.bodySmall)
-            FireField("Annual expenses EUR", assumptions.annualExpensesEur) { amount ->
+            FireField(stringResource(R.string.fire_expenses), assumptions.annualExpensesEur) { amount ->
                 onFire(assumptions.copy(annualExpensesEur = amount))
             }
-            FireField("Withdrawal rate", assumptions.withdrawalRate) { amount ->
+            FireField(stringResource(R.string.fire_withdrawal), assumptions.withdrawalRate) { amount ->
                 onFire(assumptions.copy(withdrawalRate = amount))
             }
-            FireField("Annual savings EUR", assumptions.annualSavingsEur) { amount ->
+            FireField(stringResource(R.string.fire_savings), assumptions.annualSavingsEur) { amount ->
                 onFire(assumptions.copy(annualSavingsEur = amount))
             }
-            FireField("Annual return", assumptions.annualReturn) { amount ->
+            FireField(stringResource(R.string.fire_return), assumptions.annualReturn) { amount ->
                 onFire(assumptions.copy(annualReturn = amount))
             }
             Text(
-                plan?.let { "FIRE ${formatEur(it.fireNumberEur)} · years ${it.years?.toPlainString() ?: "n/a"}" } ?: "FIRE unavailable",
+                plan?.let {
+                    stringResource(
+                        R.string.fire_line,
+                        formatEur(it.fireNumberEur),
+                        it.years?.toPlainString() ?: stringResource(R.string.fire_na),
+                    )
+                } ?: stringResource(R.string.fire_unavailable),
             )
-            Text(if (drip.isEmpty()) "No DRIP projection" else "DRIP forward ${formatEur(income)}")
+            Text(
+                if (drip.isEmpty()) {
+                    stringResource(R.string.drip_none)
+                } else {
+                    stringResource(R.string.drip_forward, formatEur(income))
+                },
+            )
         }
     }
 }

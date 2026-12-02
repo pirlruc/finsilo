@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
@@ -24,6 +25,7 @@ import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProdu
 import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.HistoryRange
 import com.pirlruc.finsilo.domain.model.HistoryReport
 import com.pirlruc.finsilo.domain.model.NavPoint
@@ -37,7 +39,7 @@ import java.util.Locale
 internal fun HistoryCard(history: HistoryReport, range: HistoryRange, onRangeSelected: (HistoryRange) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text("Portfolio history", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.history_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "Total net asset value in EUR, rebuilt each day from the ledger, closes, and FX history. ${historyWindowLabel(history)}.",
                 style = MaterialTheme.typography.bodySmall,
@@ -57,7 +59,7 @@ internal fun HistoryCard(history: HistoryReport, range: HistoryRange, onRangeSel
                 }
             }
             if (history.points.size < 2) {
-                Text("Need at least two dates of history.", modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(R.string.history_need), modifier = Modifier.padding(top = 8.dp))
             } else {
                 HistoryLineChart(history.points, Modifier.fillMaxWidth().height(240.dp))
             }
@@ -79,7 +81,7 @@ internal fun HistoryLineChart(points: List<NavPoint>, modifier: Modifier = Modif
         }
     }
     val dateFormatter = remember {
-        DateTimeFormatter.ofPattern("d MMM", Locale.Builder().setLanguage("pt").setRegion("PT").build())
+        DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
     }
     CartesianChartHost(
         chart =

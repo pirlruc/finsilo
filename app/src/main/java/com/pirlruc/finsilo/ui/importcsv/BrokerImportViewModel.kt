@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.domain.importcsv.BrokerCsv
 import com.pirlruc.finsilo.domain.importcsv.BrokerCsvLine
@@ -37,6 +38,7 @@ class BrokerImportViewModel(
     private val feed: MarketFeed,
     private val importer: ImportBrokerCsvUseCase = ImportBrokerCsvUseCase(),
     private val today: () -> LocalDate = { LocalDate.now() },
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(BrokerImportUiState())
     val state: StateFlow<BrokerImportUiState> = _state.asStateFlow()
@@ -102,7 +104,7 @@ class BrokerImportViewModel(
                     snapshot to importer.importLines(snapshot, lines)
                 }
             }.getOrElse { error ->
-                _state.update { it.copy(importing = false, error = error.message ?: "Import failed") }
+                _state.update { it.copy(importing = false, error = error.message ?: text.get(R.string.import_failed, "Import failed")) }
                 return
             }
         persist(loaded.first, loaded.second, drafts, onImported)
@@ -129,14 +131,24 @@ class BrokerImportViewModel(
             }
             if (result.accepted > 0) onImported()
         }.onFailure { error ->
-            _state.update { it.copy(importing = false, error = error.message ?: "Could not save import") }
+            _state.update {
+                it.copy(
+                    importing = false,
+                    error =
+                    error.message ?: text.get(R.string.import_save_failed, "Could not save import"),
+                )
+            }
         }
     }
 
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                BrokerImportViewModel(container.repository, container.marketFeed)
+                BrokerImportViewModel(
+                    container.repository,
+                    container.marketFeed,
+                    text = com.pirlruc.finsilo.ui.UiText(container.application.resources),
+                )
             }
         }
     }

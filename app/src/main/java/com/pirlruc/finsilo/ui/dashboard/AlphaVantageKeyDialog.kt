@@ -13,14 +13,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 
 @Composable
 internal fun AlphaVantageKeyDialog(hasKey: Boolean, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var value by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Alpha Vantage key") },
+        title = { Text(stringResource(R.string.chrome_key)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.pirlruc.finsilo.ui.lock.SecureFlagPolicy.SecureOn()
@@ -28,20 +30,20 @@ internal fun AlphaVantageKeyDialog(hasKey: Boolean, onDismiss: () -> Unit, onSav
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
-                    label = { Text("API key") },
+                    label = { Text(stringResource(R.string.t212_key)) },
                     singleLine = true,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(value) }) { Text("Save") }
+            TextButton(onClick = { onSave(value) }) { Text(stringResource(R.string.ledger_save)) }
         },
         dismissButton = {
             Row {
                 if (hasKey) {
-                    TextButton(onClick = { onSave("") }) { Text("Clear") }
+                    TextButton(onClick = { onSave("") }) { Text(stringResource(R.string.action_clear)) }
                 }
-                TextButton(onClick = onDismiss) { Text("Close") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
         },
     )

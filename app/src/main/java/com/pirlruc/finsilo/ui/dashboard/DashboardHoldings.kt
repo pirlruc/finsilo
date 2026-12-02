@@ -16,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.domain.model.Asset
 import com.pirlruc.finsilo.domain.model.Currency
 import com.pirlruc.finsilo.domain.model.HoldingValuation
@@ -43,7 +45,7 @@ internal fun HoldingsCard(
     var editing by remember { mutableStateOf<HoldingValuation?>(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Holdings", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.holdings_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
                 "EUR value is the ledger NAV. Native quotes are display-only and still convert with stored FX.",
                 style = MaterialTheme.typography.bodySmall,
@@ -59,7 +61,7 @@ internal fun HoldingsCard(
             }
             if (cashEur.signum() > 0) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Cash", fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.holdings_cash), fontWeight = FontWeight.Medium)
                     Text(formatEur(cashEur), fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -125,7 +127,7 @@ private fun HoldingRow(holding: HoldingValuation, threshold: PriceAlertThreshold
                 )
                 Row {
                     TextButton(onClick = onAlert) { Text(if (threshold == null) "Alert" else "Alert on") }
-                    TextButton(onClick = onEdit) { Text("Edit") }
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
                 }
             }
         }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.pirlruc.finsilo.AppContainer
+import com.pirlruc.finsilo.R
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.domain.model.Asset
 import com.pirlruc.finsilo.domain.model.HistoryRange
@@ -27,6 +28,7 @@ class DashboardViewModel(
     private val container: AppContainer,
     private val notify: (List<PortfolioAlert>) -> Unit = {},
     private val today: () -> LocalDate = { LocalDate.now() },
+    private val text: com.pirlruc.finsilo.ui.UiText = com.pirlruc.finsilo.ui.UiText(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(DashboardUiState())
     val state: StateFlow<DashboardUiState> = _state.asStateFlow()
@@ -111,7 +113,7 @@ class DashboardViewModel(
 
     fun saveFire(value: FireAssumptions) {
         if (!container.keys.setFireAssumptions(value)) {
-            _state.update { it.copy(statusMessage = "Could not store the FIRE assumptions") }
+            _state.update { it.copy(statusMessage = text.get(R.string.dash_fire_store, "Could not store the FIRE assumptions")) }
             return
         }
         _state.update { it.copy(fire = value) }
@@ -127,7 +129,7 @@ class DashboardViewModel(
             runCatching { DashboardMutations.saveThreshold(repository, threshold) }
                 .onSuccess { _state.update { DashboardMutations.thresholdSaved(it, threshold) } }
                 .onFailure { error ->
-                    _state.update { it.copy(statusMessage = error.message ?: "Could not save alert") }
+                    _state.update { it.copy(statusMessage = error.message ?: text.get(R.string.dash_alert_save, "Could not save alert")) }
                 }
         }
     }
@@ -137,7 +139,12 @@ class DashboardViewModel(
             runCatching { DashboardMutations.saveRating(repository, pref) }
                 .onSuccess { _state.update { DashboardMutations.ratingSaved(it, pref) } }
                 .onFailure { error ->
-                    _state.update { it.copy(statusMessage = error.message ?: "Could not save rating alert") }
+                    _state.update {
+                        it.copy(
+                            statusMessage =
+                            error.message ?: text.get(R.string.dash_rating_save, "Could not save rating alert"),
+                        )
+                    }
                 }
         }
     }
@@ -146,25 +153,36 @@ class DashboardViewModel(
         viewModelScope.launch {
             runCatching { DashboardMutations.saveInstrument(repository, asset) }
                 .onSuccess {
-                    _state.update { it.copy(statusMessage = "Instrument updated") }
+                    _state.update { it.copy(statusMessage = text.get(R.string.dash_instrument_updated, "Instrument updated")) }
                     refresh()
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(statusMessage = error.message ?: "Could not update instrument") }
+                    _state.update {
+                        it.copy(
+                            statusMessage =
+                            error.message ?: text.get(R.string.dash_instrument_failed, "Could not update instrument"),
+                        )
+                    }
                 }
         }
     }
 
     fun syncMarketData() {
         viewModelScope.launch {
-            _state.update { it.copy(syncing = true, statusMessage = "Syncing quotes…") }
+            _state.update { it.copy(syncing = true, statusMessage = text.get(R.string.dash_syncing, "Syncing quotes…")) }
             runCatching { DashboardMutations.syncQuotes(repository, container, notify, today()) }
                 .onSuccess { message ->
                     _state.update { it.copy(syncing = false, statusMessage = message) }
                     refresh()
                 }
                 .onFailure { error ->
-                    _state.update { it.copy(syncing = false, statusMessage = error.message ?: "Sync failed") }
+                    _state.update {
+                        it.copy(
+                            syncing = false,
+                            statusMessage =
+                            error.message ?: text.get(R.string.dash_sync_failed, "Sync failed"),
+                        )
+                    }
                 }
         }
     }

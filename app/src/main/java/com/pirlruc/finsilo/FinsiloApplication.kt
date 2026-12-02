@@ -7,7 +7,10 @@ import android.provider.Settings
 import androidx.room.Room
 import com.pirlruc.finsilo.data.RoomPortfolioRepository
 import com.pirlruc.finsilo.data.local.FinsiloDatabase
+import com.pirlruc.finsilo.data.remote.AlphaVantageCallBudget
 import com.pirlruc.finsilo.data.remote.CompositeMarketFeed
+import com.pirlruc.finsilo.data.remote.HttpGetClient
+import com.pirlruc.finsilo.data.remote.MarketHttpsPolicy
 import com.pirlruc.finsilo.data.security.AppLockStore
 import com.pirlruc.finsilo.data.security.CredentialKeys
 import com.pirlruc.finsilo.data.security.DatabaseKeyStore
@@ -40,6 +43,7 @@ class FinsiloApplication : Application() {
 class AppContainer internal constructor(
     val application: Application,
     private val credentials: SharedPreferences,
+    val http: HttpGetClient = HttpGetClient(),
     feedFactory: (DatabaseKeyStore) -> MarketFeed,
 ) {
     val appearance = AppearanceStore(application)
@@ -84,6 +88,7 @@ class AppContainer internal constructor(
     fun switchVault(id: String): Boolean {
         if (!VaultRegistry.contains(vaultRecords(), id)) return false
         if (id == vaultSelection.id) return true
+        MarketHttpsPolicy.clearOpenBbHost()
         closeLedger()
         vaultSelection.id = id
         return credentials.edit().putString(ACTIVE_VAULT, id).commitObserved()
@@ -109,11 +114,23 @@ class AppContainer internal constructor(
         portfolioRepository = RoomPortfolioRepository(db, widgetNav)
     }
 
-    /** Production wiring: Keystore prefs and the GET-only composite feed. */
-    constructor(application: Application) : this(
+    /** Production wiring: Keystore prefs and one GET-only client for quotes and OpenBB. */
+    constructor(
+        application: Application,
+        http: HttpGetClient = HttpGetClient(),
+    ) : this(
         application,
         SecurePreferences.open(application, CredentialKeys.FILE),
-        { store -> CompositeMarketFeed(keys = store) },
+        http,
+        { store ->
+            CompositeMarketFeed(
+                http = http,
+                keys = store,
+                budget = AlphaVantageCallBudget(
+                    prefs = application.getSharedPreferences("alpha_vantage_budget", Application.MODE_PRIVATE),
+                ),
+            )
+        },
     )
 
     @Synchronized
